@@ -34,13 +34,13 @@ html=html.replace('href="components.html"','href="https://github.com/ZenithResea
 html=html.replace('href="agent-guide.txt"','href="data:text/plain;charset=utf-8,'+quote((dist/'agent-guide.txt').read_text())+'"').replace('href="./"','href="Glyph%20Studio.html"')
 html=html.replace('href="/design"','href="Glyph%20-%20Design%20System.html"')
 html=html.replace('href="betta.html"','href="Betta%20-%20Glyph%20Study.html"').replace('href="life.html"','href="Anima%20-%20Living%20Glyph%20Studies.html"')
-(root/'Glyph Studio.html').write_text(html)
+(root/'Glyph Studio.html').write_text(html.replace('href="/presets"','href="Glyph%20-%20Preset%20Workshop.html"'))
 flow=(dist/'flow.html').read_text().replace('<link rel="stylesheet" href="design-tokens.css">','<style>'+(dist/'design-tokens.css').read_text()+'</style>').replace('<link rel="stylesheet" href="agent-panel.css">','<style>'+(dist/'agent-panel.css').read_text()+'</style>').replace('<link rel="stylesheet" href="flow.css">','<style>'+(dist/'flow.css').read_text()+'</style>')
 for name in ['glyph-flow.js','flow-demo.js','agent-panel.js']:
     flow=flow.replace('<script defer src="'+name+'"></script>','')
 flow=flow.replace('</body>',''.join('<script>'+(dist/name).read_text()+'</script>' for name in ['glyph-flow.js','flow-demo.js','agent-panel.js'])+'</body>')
 flow=flow.replace('href="/"','href="Glyph%20Studio.html"').replace('href="components.html"','href="https://github.com/ZenithResearch/glyph-studio/blob/main/docs/functional-components.md"')
-(root/'Glyph Flow - Components.html').write_text(flow.replace('href="/design"','href="Glyph%20-%20Design%20System.html"'))
+(root/'Glyph Flow - Components.html').write_text(flow.replace('href="/design"','href="Glyph%20-%20Design%20System.html"').replace('href="/presets"','href="Glyph%20-%20Preset%20Workshop.html"'))
 design=(dist/'design-system.html').read_text()
 for name in ['design-tokens.css','design-system.css']:
     design=design.replace('<link rel="stylesheet" href="'+name+'">','<style>'+(dist/name).read_text()+'</style>')
@@ -48,7 +48,15 @@ for name in ['scene.js','glyph-player.js','glyph-flow.js','glyph-design.js','des
     design=design.replace('<script defer src="'+name+'"></script>','')
 design=design.replace('</body>',''.join('<script>'+(dist/name).read_text()+'</script>' for name in ['scene.js','glyph-player.js','glyph-flow.js','glyph-design.js','design-system.js'])+'</body>')
 design=design.replace('href="/"','href="Glyph%20Studio.html"').replace('href="/flow"','href="Glyph%20Flow%20-%20Components.html"').replace('href="components.html"','href="https://github.com/ZenithResearch/glyph-studio/blob/main/docs/web-components.md"')
-(root/'Glyph - Design System.html').write_text(design)
+(root/'Glyph - Design System.html').write_text(design.replace('href="/presets"','href="Glyph%20-%20Preset%20Workshop.html"'))
+workshop=(dist/'preset-designer.html').read_text()
+for name in ['design-tokens.css','preset-designer.css','agent-panel.css']:
+    workshop=workshop.replace('<link rel="stylesheet" href="'+name+'">','<style>'+(dist/name).read_text()+'</style>')
+for name in ['scene.js','glyph-player.js','glyph-design.js','presets.js','preset-designer.js','agent-panel.js']:
+    workshop=workshop.replace('<script defer src="'+name+'"></script>','')
+workshop=workshop.replace('</body>',''.join('<script>'+(dist/name).read_text()+'</script>' for name in ['scene.js','glyph-player.js','glyph-design.js','presets.js','preset-designer.js','agent-panel.js'])+'</body>')
+workshop=workshop.replace('href="/"','href="Glyph%20Studio.html"').replace('href="/flow"','href="Glyph%20Flow%20-%20Components.html"').replace('href="/design"','href="Glyph%20-%20Design%20System.html"')
+(root/'Glyph - Preset Workshop.html').write_text(workshop)
 betta=(dist/'betta.html').read_text()
 for name in ['betta-geometry.js','betta.js']:
     betta=betta.replace('<script defer src="'+name+'"></script>','<script>'+(dist/name).read_text()+'</script>')
@@ -67,7 +75,7 @@ def public(file):
     return file.is_file() and not any(x in file.parts for x in ('__pycache__','.runtime','.hermes-home','.openai','target')) and file.suffix!='.pyc' and file.name!='connection.path'
 source=[site/'README.md',site/'package.json',site/'.gitignore',site/'build.py',site/'.cargo/config.toml',*sorted(site.glob('test-*.js')),*sorted(site.glob('test-*.cjs')),*sorted(dist.rglob('*')),*sorted(hermes.rglob('*')),*sorted((site/'player').rglob('*')),*sorted((site/'scripts').rglob('*')),*sorted((site/'rust').rglob('*')),*sorted((site/'docs').rglob('*'))]
 with zipfile.ZipFile(root/'glyph-studio.zip','w',zipfile.ZIP_DEFLATED) as archive:
-    for file in [root/'Glyph Studio.html',root/'Glyph - Design System.html',root/'Glyph Flow - Components.html',root/'Zenith Open Consultancy.html',root/'Betta - Glyph Study.html',root/'Anima - Living Glyph Studies.html',root/'zenith-open-consultancy.scene.json',root/'Glyph Studio - Read me.txt']:
+    for file in [root/'Glyph Studio.html',root/'Glyph - Preset Workshop.html',root/'Glyph - Design System.html',root/'Glyph Flow - Components.html',root/'Zenith Open Consultancy.html',root/'Betta - Glyph Study.html',root/'Anima - Living Glyph Studies.html',root/'zenith-open-consultancy.scene.json',root/'Glyph Studio - Read me.txt']:
         archive.write(file,file.name)
     for file in source:
         if public(file): archive.write(file,Path('glyph-studio')/file.relative_to(site))
