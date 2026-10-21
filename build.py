@@ -2,6 +2,8 @@
 import argparse
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 import zipfile
 from urllib.parse import quote
 
@@ -11,6 +13,7 @@ args=parser.parse_args()
 site=Path(__file__).resolve().parent
 root=(args.output or site/'releases').expanduser().resolve()
 root.mkdir(parents=True,exist_ok=True)
+subprocess.run([sys.executable,str(site/'scripts/build-player.py')],check=True)
 dist=site/'dist'
 hermes=site/'hermes'
 skill=hermes/'plugin'/'glyph-studio'/'skills'/'glyph-studio'
@@ -19,18 +22,19 @@ skill=hermes/'plugin'/'glyph-studio'/'skills'/'glyph-studio'
 for source,name in [('agent-guide.txt','scene-contract.txt'),('scene.schema.json','scene.schema.json'),('example-scene.json','example-scene.json')]:
     shutil.copyfile(dist/source,skill/'references'/name)
 shutil.copyfile(hermes/'plugin'/'glyph-studio'/'client.py',skill/'scripts'/'client.py')
-html=(dist/'index.html').read_text().replace(
-    '<link rel="stylesheet" href="style.css"><script defer src="scene.js"></script><script defer src="app.js"></script>',
-    '<style>'+(dist/'style.css').read_text()+'</style>')
-html=html.replace('</body>','<script>'+(dist/'scene.js').read_text()+'</script><script>'+(dist/'app.js').read_text()+'</script></body>')
+html=(dist/'index.html').read_text().replace('<link rel="stylesheet" href="style.css">','<style>'+(dist/'style.css').read_text()+'</style>')
+for name in ['scene.js','glyph-player.js','app.js']:
+    html=html.replace('<script defer src="'+name+'"></script>','')
+html=html.replace('</body>',''.join('<script>'+(dist/name).read_text()+'</script>' for name in ['scene.js','glyph-player.js','app.js'])+'</body>')
+html=html.replace('href="components.html"','href="https://github.com/ZenithResearch/glyph-studio/blob/main/docs/web-components.md"')
 html=html.replace('href="agent-guide.txt"','href="data:text/plain;charset=utf-8,'+quote((dist/'agent-guide.txt').read_text())+'"').replace('href="./"','href="Glyph%20Studio.html"')
 (root/'Glyph Studio.html').write_text(html)
-(root/'Zenith Open Consultancy.html').write_text((dist/'zenith.html').read_text().replace('<script defer src="scene.js"></script>','<script>'+(dist/'scene.js').read_text()+'</script>'))
+(root/'Zenith Open Consultancy.html').write_text((dist/'zenith.html').read_text().replace('<script defer src="scene.js"></script>','<script>'+(dist/'scene.js').read_text()+'</script>').replace('<script defer src="glyph-player.js"></script>','<script>'+(dist/'glyph-player.js').read_text()+'</script>'))
 shutil.copyfile(dist/'presets'/'zenith.scene.json',root/'zenith-open-consultancy.scene.json')
 (root/'Glyph Studio - Read me.txt').write_text('Run the source with npm run dev, or npm run dev:agent for on-device Hermes.\nSee glyph-studio/README.md for setup. Standalone HTML works offline without the agent.\n')
 def public(file):
-    return file.is_file() and not any(x in file.parts for x in ('__pycache__','.runtime','.hermes-home','.openai')) and file.suffix!='.pyc' and file.name!='connection.path'
-source=[site/'README.md',site/'package.json',site/'.gitignore',site/'build.py',*sorted(site.glob('test-*.js')),*sorted(dist.rglob('*')),*sorted(hermes.rglob('*'))]
+    return file.is_file() and not any(x in file.parts for x in ('__pycache__','.runtime','.hermes-home','.openai','target')) and file.suffix!='.pyc' and file.name!='connection.path'
+source=[site/'README.md',site/'package.json',site/'.gitignore',site/'build.py',site/'.cargo/config.toml',*sorted(site.glob('test-*.js')),*sorted(site.glob('test-*.cjs')),*sorted(dist.rglob('*')),*sorted(hermes.rglob('*')),*sorted((site/'player').rglob('*')),*sorted((site/'scripts').rglob('*')),*sorted((site/'rust').rglob('*')),*sorted((site/'docs').rglob('*'))]
 with zipfile.ZipFile(root/'glyph-studio.zip','w',zipfile.ZIP_DEFLATED) as archive:
     for file in [root/'Glyph Studio.html',root/'Zenith Open Consultancy.html',root/'zenith-open-consultancy.scene.json',root/'Glyph Studio - Read me.txt']:
         archive.write(file,file.name)
