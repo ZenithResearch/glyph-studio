@@ -53,6 +53,7 @@ npm run dev
 - Composer: http://127.0.0.1:8788/
 - Zenith: http://127.0.0.1:8788/zenith
 - Betta study: http://127.0.0.1:8788/betta
+- Horse study: http://127.0.0.1:8788/horse
 - Anima animal lab: http://127.0.0.1:8788/animals
 
 The server binds to `127.0.0.1` only. Edit `dist/` and refresh the page. The authenticated local bridge saves the working scene in `.runtime/scene.json`; a first run starts with the Zenith preset. Both views show the same live scene. Choose another preset in the composer to explore the other geometries.
@@ -194,3 +195,13 @@ Choose **Component interface** on `/`, `/flow` or `/math` to discover component 
 
 
 At `/math#shared-interface`, a word field and sorted archive independently discover matching methods, exchange a typed packet, and return an acknowledgement. Form input, browser-agent calls and peer calls use one Component Interface. `GlyphComponents.Directory.connect(address)` provides bound endpoints; `.call(peer, method, payload, options)` uses the same dispatcher as `.invoke`. [Shared interface and example](docs/component-interface.md).
+
+## Horse study
+
+Open `/horse` for a white-gold and ember glyph horse with front, left, right and rear views. It starts with a 5.6-second approach toward the camera, then continues its 0.8-second gallop at the near mark. **Run towards me** replays the approach. View buttons hold the horse at a fixed distance; Stand switches to the reference pose. **Fire portrait** frames the head and streaming mane in profile. Pause, pace, drag-to-orbit and transparent PNG export are available. Reduced motion starts paused.
+
+`horse-geometry.js` generates seeded surface glyphs. `horse-motion.js` contains the CPU and GLSL three-bone leg chains, head nod and streaming flame motion. `horse-player.js` reuses the animal renderer's instanced atlas architecture and lifecycle, with no external assets or dependencies. The stride is art directed. `node test-horse.cjs` verifies geometry, unit normals, poses and loop closure at all three densities.
+
+Embed the geometry, motion and player scripts in that order, followed by `<glyph-horse running behavior="approach" style="display:block;height:600px"></glyph-horse>`. `setView(yaw)`, `restart()`, `resetView()` and `saveFrame()` are available. The approach ends at the near mark; it does not wrap back into the distance.
+
+The horse Soundtrack control accepts a local MP3, loops it with the run and follows pause, standing, pace, visibility and replay. The selected file is saved in IndexedDB in this browser on the same origin, and restored after reload or closing the tab. Restored audio starts off until Sound on is pressed. Remove audio deletes the saved copy. Storage failures leave the file available for the current visit and are shown in the status. It is not uploaded or bundled into exports. The Monty Python excerpt is not included.
