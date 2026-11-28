@@ -12,7 +12,7 @@ import tempfile
 ROOT=Path(__file__).resolve().parent
 MARKER='.glyph-studio-install.json'
 
-def prepare(home, connection, platforms=None, replace=False, dry_run=False, designer_profile=False):
+def prepare(home, connection, platforms=None, replace=False, dry_run=False, designer_profile=False, components=False):
     home=Path(home).expanduser().resolve()
     connection=Path(connection).expanduser().resolve()
     config_path=home/'config.yaml'
@@ -55,6 +55,8 @@ def prepare(home, connection, platforms=None, replace=False, dry_run=False, desi
             raise ValueError(f'Existing toolsets for {platform} must be a list')
         if 'glyph_studio' not in toolsets[platform]:
             toolsets[platform].append('glyph_studio')
+        if components and 'glyph_components' not in toolsets[platform]:
+            toolsets[platform].append('glyph_components')
     destinations=[(ROOT/'plugin'/'glyph-studio',home/'plugins'/'glyph-studio'),(ROOT/'plugin'/'glyph-studio'/'skills'/'glyph-studio',home/'skills'/'creative'/'glyph-studio')]
     for skill in ['glyph-surfaces','glyph-biomotion','glyph-review','glyph-flow','glyph-typescript']:
         destinations.append((ROOT/'plugin'/'glyph-studio'/'skills'/skill,home/'skills'/'creative'/skill))
@@ -68,7 +70,7 @@ def prepare(home, connection, platforms=None, replace=False, dry_run=False, desi
             target=home/name
             if target.is_symlink() or (target.exists() and not target.is_file()):
                 raise ValueError(f'{name} must be a regular file within the selected home')
-    plan={'hermes_home':str(home),'plugin':str(destinations[0][1]),'skill':str(destinations[1][1]),'connection_file':str(connection),'platforms':platforms or ['cli'],'dry_run':dry_run,'provider_changed':False,'active_profile_changed':False,'designer_profile':designer_profile}
+    plan={'hermes_home':str(home),'plugin':str(destinations[0][1]),'skill':str(destinations[1][1]),'connection_file':str(connection),'platforms':platforms or ['cli'],'dry_run':dry_run,'provider_changed':False,'active_profile_changed':False,'designer_profile':designer_profile,'components':components}
     if dry_run:
         return plan
     home.mkdir(parents=True,exist_ok=True)
@@ -117,10 +119,11 @@ def main():
     parser.add_argument('--platform',action='append',dest='platforms',help='Enable on an existing gateway platform as well; repeat as needed. Default: cli.')
     parser.add_argument('--replace',action='store_true')
     parser.add_argument('--designer-profile',action='store_true',help='Install Studio Designer identity in this exact home; back up an existing SOUL.md')
+    parser.add_argument('--components',action='store_true',help='Enable the separate typed component/designer toolset on the selected platforms')
     parser.add_argument('--dry-run',action='store_true')
     args=parser.parse_args()
     try:
-        print(json.dumps(prepare(args.home,args.connection,args.platforms,args.replace,args.dry_run,args.designer_profile),indent=2))
+        print(json.dumps(prepare(args.home,args.connection,args.platforms,args.replace,args.dry_run,args.designer_profile,args.components),indent=2))
     except (ValueError,OSError) as error:
         parser.exit(1,str(error)+'\n')
 

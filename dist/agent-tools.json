@@ -145,7 +145,7 @@
   },
   {
     "name": "glyph_studio_library",
-    "description": "Read the programmer math API and example source (kind program), shared design-system catalog, object/motion/material/behavior presets, studio profile, focused skills, scene presets or Anima references. Omit id for a catalog. Presets are candidates, not applied edits; animal source geometry is not editable here.",
+    "description": "Read the programmer math API and example source (kind program), shared design-system catalog, atomic components (kind component), image appearance behaviors (kind appearance), object/motion/material/behavior presets, studio profile, focused skills, scene presets or Anima references. Omit id for a catalog. Presets are candidates, not applied edits; animal source geometry is not editable here.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -161,7 +161,9 @@
             "object",
             "motion",
             "material",
-            "behavior"
+            "behavior",
+            "component",
+            "appearance"
           ]
         },
         "id": {
@@ -1337,6 +1339,210 @@
         "expected_revision"
       ],
       "additionalProperties": false
+    }
+  },
+  {
+    "name": "glyph_component_schema",
+    "description": "Discover the maintained component language, semantic operation contracts, image-cell math API and a complete image-surface TypeScript example. Read-only. Returns source definitions and limits, never local photos or credentials. Use before authoring unfamiliar components.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "glyph_component_read",
+    "description": "Read the current editable TypeScript draft and its revision plus reusable component summaries. Supply a known component id to read its editable source and compiled module. No mutation or rendering. Image pixels are browser-local resources and are never returned.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^component-[a-z0-9-]{1,80}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "glyph_component_compile",
+    "description": "Type-check a complete self-contained .glyph.ts source module without executing it. Returns ok/diagnostics or compiled artifacts and a manifest. Does not change the draft, save a component, render pixels or prove callback safety. Runtime preview belongs to the isolated browser worker.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64000,
+          "description": "Complete TypeScript module; only @glyph/author imports. Use defineImageSurface for image-cell surfaces and RGB fields."
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "glyph_component_draft_update",
+    "description": "Replace the TypeScript draft with a complete source proposal only after successful type checking. Requires the draft revision from glyph_component_read; compiler failure or a concurrent edit preserves the current draft. Does not save a reusable component. An open studio previews the new revision in its isolated worker.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64000
+        },
+        "expected_revision": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Exact current draft revision, not library revision."
+        }
+      },
+      "required": [
+        "source",
+        "expected_revision"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "glyph_component_save",
+    "description": "Save the current exact TypeScript draft as a reusable component with editable source and freshly compiled module. Requires current library AND draft revisions. Omit id to create; supply an existing id to update that component. Requires user intent to save/update. Validates compilation, not browser rendering; review the isolated preview before calling. Does not persist images or modify live scenes/flows.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^component-[a-z0-9-]{1,80}$",
+          "description": "Existing component id to update; omit to create a fresh variation."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "expected_revision": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Library revision from glyph_component_read."
+        },
+        "expected_draft_revision": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Draft revision from glyph_component_read."
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "expected_revision",
+        "expected_draft_revision"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "glyph_designer_prompt",
+    "description": "Ask the connected Studio Designer to create or edit the current TypeScript component from text. Uses local Hermes by default, or explicitly selected connected Codex. Sends prompt, source, maintained declarations/example and text feedback, never image pixels. Starts one asynchronous job; poll glyph_designer_status. A valid proposal replaces only its starting draft revision, then an open browser previews it. Does not save automatically.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6000
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "hermes",
+            "codex"
+          ],
+          "default": "hermes"
+        },
+        "preview_feedback": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Optional text-only compiler/preview diagnostics; no encoded images."
+        }
+      },
+      "required": [
+        "prompt"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "glyph_designer_status",
+    "description": "Read connected designer providers and the current job status/message for the TypeScript target. Read-only. A complete job means the draft proposal passed compilation; it does not attest rendering or saving.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "glyph_designer_cancel",
+    "description": "Cancel the still-running designer job with this exact job_id. Rejects a different job or a job for another target. Discards the pending TypeScript proposal; existing source and saved components remain intact.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
     }
   }
 ]

@@ -1,7 +1,7 @@
 {
   "glyph-player.js": {
-    "bytes": 31148,
-    "gzip_bytes": 11191
+    "bytes": 32527,
+    "gzip_bytes": 11506
   },
   "glyph-core.wasm": {
     "bytes": 3323,
@@ -12,8 +12,8 @@
     "gzip_bytes": 20236
   },
   "glyph-design.js": {
-    "bytes": 13225,
-    "gzip_bytes": 4882
+    "bytes": 16280,
+    "gzip_bytes": 5971
   },
   "presets.js": {
     "bytes": 2855,
@@ -26,5 +26,13 @@
   "glyph-agent.js": {
     "bytes": 28858,
     "gzip_bytes": 9276
+  },
+  "glyph-capture.js": {
+    "bytes": 97474,
+    "gzip_bytes": 32844
+  },
+  "glyph-image.js": {
+    "bytes": 26067,
+    "gzip_bytes": 8561
   }
 }

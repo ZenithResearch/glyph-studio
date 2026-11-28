@@ -396,6 +396,82 @@
       "description": "A brief local transition for small state changes."
     }
   ],
+  "components": [
+    {
+      "id": "image-surface",
+      "name": "Image surface",
+      "family": "Molecule",
+      "atomic": "molecule",
+      "symbol": "▧",
+      "description": "Surface geometry, image-derived cell colors and glyph elements composed into one reusable image component.",
+      "parts": [
+        {
+          "id": "surface",
+          "role": "geometry",
+          "atomic": "atom"
+        },
+        {
+          "id": "image-color",
+          "role": "appearance behavior",
+          "atomic": "atom"
+        },
+        {
+          "id": "glyph-cells",
+          "role": "renderer",
+          "atomic": "atom"
+        }
+      ],
+      "appearance": "image-color",
+      "runtime": [
+        "glyph-player",
+        "glyph-program",
+        "glyph-image"
+      ],
+      "author": "defineImageSurface",
+      "surfaces": [
+        "plane",
+        "bend",
+        "ripple",
+        "fold",
+        "relief",
+        "anamorphic",
+        "sphere",
+        "torus"
+      ]
+    }
+  ],
+  "appearances": [
+    {
+      "id": "image-color",
+      "name": "Image color",
+      "family": "Appearance",
+      "atomic": "atom",
+      "target": "appearance",
+      "description": "Sample a local image into stable UV cells and assign each element its RGB. Reuse with an existing surface without replacing its math.",
+      "input": "Local RGBA pixels + UV surface",
+      "output": "Per-cell RGB + typed geometry buffers",
+      "runtime": "GlyphImage.map",
+      "behavior": "GlyphImage.photoBehavior",
+      "methods": [
+        "receivePhoto",
+        "resetPhoto"
+      ],
+      "transitions": [
+        "fade",
+        "sweep",
+        "radial",
+        "spiral",
+        "scatter"
+      ],
+      "authoring": "defineImageSurface.photoTransition: typed settings and custom per-cell blend callback",
+      "state": "Revisioned local per-cell RGB, photo dimensions and receipt metadata",
+      "preserves": [
+        "surface evaluator",
+        "UV identity",
+        "cell positions and methods during photo receipt"
+      ]
+    }
+  ],
   "tokens": {
     "background": "#080e10",
     "surface": "#0b1714",

@@ -1,0 +1,28 @@
+/* Capture surfaces reuse the Program element's visibility, playback and GPU lifecycle. */
+(function(root){'use strict';
+const C=root.GlyphCapture,A=root.GlyphProgram;
+class GlyphCaptureSurface extends A.GlyphProgramElement{
+ constructor(){super();this._expression=C.neutral();this._field=C.fieldOptions();this.revision=0;this.assetEpoch=0;this.animateExpressions=false;this.reviewing=false;this.frameSurface=false;this._viewBuffers=new Map();}
+ set surface(value){const next=C.surface(value),bundle=C.createProgram(A,next,{expression:this._expression,field:this._field});this._replayPoints=null;this._replayFrame=null;this.reviewing=false;bundle.colorField=this._colorField;bundle.baseColor=this._appearance==='shape'?[.65,.82,.76]:null;this._capture=bundle;this.assetEpoch++;this.program=bundle.program;this.revision++;}
+ get surface(){return this._capture?C.decode(C.encode(this._capture.surface)):null;}
+ set expression(value){const next=C.weights(value);this._expression=next;this.program?.setParams(next);this.revision++;this.draw();}
+ get expression(){return {...this._expression};}
+ set field(value){const next=C.fieldOptions(value);this._field=next;if(this._capture)this._capture.field=next;this.revision++;this.draw();}
+ get field(){return structuredClone(this._field);}
+ set colorField(evaluate){if(evaluate!==null&&typeof evaluate!=='function')throw Error('Use a synchronous RGB evaluator.');this._colorField=evaluate;if(this._capture)this._capture.colorField=evaluate;this.draw();}
+ set appearance(value){if(!['shape','source'].includes(value))throw Error('Appearance is shape or source.');this._appearance=value;if(this._capture)this._capture.baseColor=value==='shape'?[.65,.82,.76]:null;this.draw();}
+ get appearance(){return this._appearance||'source';}
+ set trackingPoints(value){if(!this._capture)throw Error('Load a surface first.');this._capture.positions=value;this.draw();}
+ get trackingPoints(){return this._capture?.positions?.slice()||null;}
+ set trackingExpression(value){this._trackingExpression=value===null?null:C.weights(value);this.draw();}
+ get trackingExpression(){return this._trackingExpression?{...this._trackingExpression}:null;}
+ // Transient replay never changes the asset, authored controls, or component revision.
+ set replayPoints(value){if(value===null){this._replayPoints=null;this._replayFrame=null;}else{if(!this._capture||value.length!==this._capture.surface.count*3||!Array.from(value).every(Number.isFinite))throw Error('Replay topology does not match.');this._replayPoints=Float32Array.from(value);if(!this._replayFrame){const p=this._capture.surface.positions,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<p.length;i+=3)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[i+k]);hi[k]=Math.max(hi[k],p[i+k]);}this._replayFrame={center:lo.map((v,k)=>(v+hi[k])/2),scale:Math.min(1,2.8/Math.max(1e-6,...hi.map((v,k)=>v-lo[k])))};}}this.draw();}
+ get replayPoints(){return this._replayPoints?.slice()||null;}
+ setView(yaw){if(!Number.isFinite(yaw)||Math.abs(yaw)>Math.PI)throw Error('Yaw needs [-pi,pi].');if(this._scene){this._scene.camera.yaw=yaw;this.draw();}}
+ draw(){if(!this._capture||!this.engine)return;try{const phase=this.frame/this.total,t=phase*this.program.duration,pose=this._replayPoints||this.reviewing?C.neutral():this._trackingExpression?{...this._expression,...this._trackingExpression,wave:this._expression.wave}:this.animateExpressions?{...this._expression,jawOpen:.12+.7*(.5+.5*Math.sin(t*3)),smile:.35+.3*Math.sin(t),blink:Math.max(0,Math.sin(t*2.1))**24}:this._expression;this.program.setParams(pose);const saved=this._capture.positions;if(this._replayPoints)this._capture.positions=this._replayPoints;let frame;try{frame=this._capture.sample(phase);}finally{if(this._replayPoints)this._capture.positions=saved;}let buffers=frame.buffers;if(this.frameSurface){const framed=new Map();for(const [id,points] of buffers){let out=this._viewBuffers.get(id);if(!out||out.length!==points.length){out=new Float32Array(points.length);this._viewBuffers.set(id,out);}if(this._replayPoints){out.set(points);const f=this._replayFrame;for(let i=0;i<out.length;i+=6)for(let k=0;k<3;k++)out[i+k]=(points[i+k]-f.center[k])*f.scale;framed.set(id,out);}else framed.set(id,C.frameView(points,out));}buffers=framed;}let colors=frame.colors;if(this.reviewing&&!this._replayPoints&&this._capture.surface.reconstruction?.topology===root.GlyphFaceShape.OPEN){const selected=root.GlyphFaceEvaluation.REGIONS.find(r=>r.id===this.reviewRegion);if(selected){if(this._reviewMaskId!==selected.id||this._reviewMask?.length!==this._capture.surface.count){this._reviewMaskId=selected.id;this._reviewMask=Float32Array.from(root.GlyphFaceShape.bindings(4,root.GlyphFaceShape.OPEN),b=>b.ids.reduce((n,id,j)=>n+(selected.ids.includes(id)?b.weights[j]:0),0));}const input=frame.colors.get('capture');if(!this._reviewColors||this._reviewColors.length!==input.length)this._reviewColors=new Float32Array(input.length);for(let i=0;i<this._reviewMask.length;i++){const w=Math.min(1,this._reviewMask[i]*2);for(let k=0;k<3;k++)this._reviewColors[i*3+k]=input[i*3+k]*(1-w)*.55+[1,.67,.22][k]*w;}colors=new Map([['capture',this._reviewColors]]);}}this._buffers=buffers;this.engine.setPointBuffers(this._scene,buffers,colors);this.engine.render(this._scene,phase);this.positionAnchors(phase);}catch(e){this.pause();this.error(e);}}
+ exportSurface(){if(!this._capture)throw Error('Load a surface first.');return C.encode(this._capture.surface);}
+}
+if(!customElements.get('glyph-capture-surface'))customElements.define('glyph-capture-surface',GlyphCaptureSurface);
+C.GlyphCaptureSurface=GlyphCaptureSurface;
+})(globalThis);

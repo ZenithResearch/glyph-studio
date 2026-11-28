@@ -1,5 +1,5 @@
 name: glyph-studio
-version: "1.2.0"
+version: "1.3.0"
 kind: standalone
 description: "Design and edit reproducible Glyph Studio scenes through a local authenticated bridge."
 provides_tools:
@@ -17,3 +17,11 @@ provides_tools:
   - glyph_flow_apply
   - glyph_flow_edit
   - glyph_flow_invoke
+  - glyph_component_schema
+  - glyph_component_read
+  - glyph_component_compile
+  - glyph_component_draft_update
+  - glyph_component_save
+  - glyph_designer_prompt
+  - glyph_designer_status
+  - glyph_designer_cancel

@@ -1,0 +1,34 @@
+<section id="image-component-library" hidden aria-label="Molecules and image appearance library">
+ <aside class="library">
+  <div class="section-label"><span>MOLECULES</span><span>COMPOSED COMPONENTS</span></div>
+  <button class="preset-card" id="design-image-molecule" aria-pressed="true"><span class="symbol">▧</span><strong>Image surface</strong><span>MOLECULE / GEOMETRY + APPEARANCE</span></button>
+  <div class="section-label image-appearance-label"><span>APPEARANCE BEHAVIORS</span><span>REUSABLE ATOMS</span></div>
+  <button class="behavior-card" id="design-image-behavior" aria-pressed="false">Image color<span>UV → CELL RGB / APPEARANCE</span></button>
+  <div class="image-composition"><span>COMPOSED FROM</span><ol><li>Surface geometry <small>ATOM</small></li><li>Image color <small>APPEARANCE ATOM</small></li><li>Glyph cells <small>RENDERER ATOM</small></li></ol><p>The molecule combines these parts. The image-color behavior can also map an image onto your own surface function.</p></div>
+ </aside>
+ <section class="stage">
+  <div class="stage-head"><span id="design-image-label">MOLECULE / IMAGE SURFACE</span><span id="design-image-stats">PREPARING</span></div>
+  <div class="image-design-viewport"><glyph-image-surface id="design-image-preview" paused role="img" aria-label="Image surface molecule with image-colored cells"></glyph-image-surface><span class="preview-caption">LOCAL IMAGE → UV CELLS → RGB → SURFACE</span></div>
+  <div class="stage-foot"><div><h2 id="design-image-title">Image surface</h2><p id="design-image-description"></p></div><span id="design-image-classification">ATOMIC DESIGN / MOLECULE</span></div>
+  <div class="controls image-design-controls">
+   <label>Carrier surface<select id="design-image-surface" aria-label="Image carrier surface"></select></label>
+   <label>Depth<input id="design-image-depth" type="range" min="0" max="1.5" step=".05" value=".95"></label>
+   <label>Viewing angle<input id="design-image-yaw" type="range" min="-80" max="80" step="1" value="32"></label>
+   <label>Cell elements<select id="design-image-glyph"><option value="●">● points</option><option value="+">+ crosses</option><option value="01.:+=">01 glyphs</option><option value="■">■ squares</option></select></label>
+   <label>Cells across<select id="design-image-columns"><option value="32">32 / coarse</option><option value="64">64</option><option value="96" selected>96 / balanced</option><option value="128">128 / detailed</option></select></label>
+   <label class="text-control">Build geometry from image<input id="design-image-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+   <label class="float-control"><input id="design-image-animate" type="checkbox"> Animate geometry</label>
+  </div>
+  <section class="image-photo-receiver" aria-label="Receive photo appearance behavior">
+   <div><strong>receivePhoto → color state</strong><p>Send a photo to this component. Its existing cells receive the photo’s colors; its geometry stays intact.</p></div>
+   <div class="controls"><label>Color flow<select id="design-photo-mode"><option value="radial">Ripple outward</option><option value="sweep">Sweep across</option><option value="spiral">Spiral flow</option><option value="scatter">Seeded scatter</option><option value="fade">Soft fade</option></select></label><label>Flow duration / seconds<input id="design-photo-duration" type="number" min="0" max="12" step=".1" value="2.8"></label><label>Cell stagger<input id="design-photo-stagger" type="range" min="0" max=".95" step=".05" value=".7"></label></div>
+   <label>Receive local photo<input id="design-photo-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+   <div class="application-actions"><button id="design-photo-sample">Send sample photo →</button><button id="design-photo-reset" class="quiet">Reset colors ↺</button></div>
+   <p id="design-photo-state" role="status" aria-live="polite">COLOR STATE / ORIGINAL</p>
+   <details class="code-panel"><summary>Photo contract &amp; receipt</summary><pre id="design-photo-contract"></pre><pre id="design-photo-receipt"></pre></details>
+  </section>
+  <div class="application-actions"><button id="design-image-use">Use molecule in Studio ↗</button><button id="design-image-export" class="quiet">Export TypeScript ↓</button><button id="design-image-definition" class="quiet">Export definition ↓</button><span>Reuse the component’s math and image-color behavior. Supply a local image in each project.</span></div>
+  <p class="status" id="design-image-status" role="status" aria-live="polite">Procedural sample · photos remain on this device.</p>
+  <details class="code-panel"><summary>Composition, properties &amp; reusable API</summary><pre id="design-image-api"></pre><pre id="design-image-recipe"></pre></details>
+ </section>
+</section>

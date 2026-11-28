@@ -39,6 +39,25 @@ function glyphAuthorRuntime() {
       return {program, component, params, metadata, props};
     }});
   }
-  return {schema, methods, defineGlyph};
+  function defineImageSurface(spec) {
+    return Object.freeze({kind:'image-surface',instantiate(A,F,overrides={},resources={}) {
+      const I=resources.imageAPI;
+      if(!I||!resources.image)throw Error('Image components need local {imageAPI: GlyphImage, image: imageCells} resources.');
+      if(typeof spec.surface!=='function')throw Error('Define surface(u,v,cell,props) returning XYZ.');
+      let bundle;
+      const product=defineGlyph({...spec,build(A,props){
+        const render=typeof spec.render==='function'?spec.render(props):(spec.render||{});
+        bundle=I.createProgram(A,resources.image,{...render,
+          surface:(u,v,c)=>spec.surface(u,v,c,props),
+          ...(spec.colorField?{colorField:c=>spec.colorField(c,props)}:{})});
+        return bundle.program;
+      }}).instantiate(A,F,overrides);
+      bundle.sample(0);
+      const transition=spec.photoTransition?{...spec.photoTransition,...(spec.photoTransition.sample?{sample:c=>spec.photoTransition.sample(c,product.props)}:{})}:undefined;
+      if(transition)I.photoTransition(transition);
+      return {...product,image:resources.image,...(transition?{photoTransition:transition}:{}),sample:phase=>bundle.sample(phase),metadata:{...product.metadata,kind:'image-surface'}};
+    }});
+  }
+  return {schema, methods, defineGlyph, defineImageSurface};
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = glyphAuthorRuntime;

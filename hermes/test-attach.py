@@ -43,6 +43,15 @@ with tempfile.TemporaryDirectory(prefix='glyph-attach-') as temporary:
     assert any(p.read_text()=='Preserve this identity in a backup' for p in (home/'.glyph-studio-backups').rglob('SOUL.md'))
     for skill in ['glyph-surfaces','glyph-biomotion','glyph-review','glyph-flow','glyph-typescript']:
         assert (home/'skills/creative'/skill/'SKILL.md').is_file()
+    attach.prepare(home,connection,replace=True,components=True)
+    try:
+        import yaml
+        component_config=yaml.safe_load((home/'config.yaml').read_text())
+    except ImportError:
+        component_config=json.loads((home/'config.yaml').read_text())
+    assert component_config['model']==config['model']
+    assert component_config['platform_toolsets']['cli']==['hermes-cli','glyph_studio','glyph_components']
+    assert len(json.loads((home/'plugins/glyph-studio/component-tools.json').read_text()))==8
     outside=Path(temporary)/'outside';outside.write_text('untouched')
     for name in ['SOUL.md','studio-designer.json']:
         target=home/name;previous=target.read_text();target.unlink();target.symlink_to(outside)

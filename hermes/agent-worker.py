@@ -1,5 +1,6 @@
 """Restricted local Hermes turn using an on-device model."""
 import contextlib
+import re
 import json
 import os
 import importlib.util
@@ -68,7 +69,7 @@ try:
         active=designer.context(request['prompt'],'hermes',plugin,target)
         system=active['text']+'\nDESIGN CONTRACT:\n'+guide
         if target == 'typescript':
-            system=(ROOT.parent/'language/designer-guide.txt').read_text()+'\nSKILL:\n'+active['text']+'\nAPI DECLARATIONS:\n'+(ROOT.parent/'language/author.d.ts').read_text()+'\nEXAMPLE:\n'+(ROOT.parent/'language/examples/signal-shell.glyph.ts').read_text()+'\nCURRENT_SOURCE_DATA:\n'+json.dumps(request['source'])+'\nPREVIEW_FEEDBACK_DATA:\n'+json.dumps(request.get('preview_feedback',''))
+            system=(ROOT.parent/'language/designer-guide.txt').read_text()+'\nSKILL:\n'+active['text']+'\nAPI DECLARATIONS:\n'+(ROOT.parent/'language/author.d.ts').read_text()+'\nEXAMPLE:\n'+(ROOT.parent/'language/examples'/('image-sheet.glyph.ts' if 'defineImageSurface' in request['source'] or re.search(r'\b(image|photo|pixel)\b', request['prompt'], re.I) else 'signal-shell.glyph.ts')).read_text()+'\nCURRENT_SOURCE_DATA:\n'+json.dumps(request['source'])+'\nPREVIEW_FEEDBACK_DATA:\n'+json.dumps(request.get('preview_feedback',''))
         if target == 'program':
             system=(ROOT.parent/'dist'/'program-guide.txt').read_text()+'\nYou are the Studio Designer. Return ONLY one JSON object with message and source_js. No tools.\nCURRENT_SOURCE_DATA:\n'+json.dumps(request['source'])+'\nPREVIEW_FEEDBACK_DATA:\n'+json.dumps(request.get('preview_feedback',''))
         if target == 'preset':

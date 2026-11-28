@@ -1,0 +1,31 @@
+<section id="image-surfaces" aria-labelledby="image-heading">
+ <div class="image-intro"><p><a href="/math#language">Design an image component from a prompt or dictation ↗</a></p><span>02 / IMAGE AS MATERIAL</span><h2 id="image-heading">Color has a coordinate.</h2><p>Every cell gets its color from the image. Bend the surface, change your angle, and watch the same colored cells reveal a different form.</p></div>
+ <div class="image-workbench">
+  <div class="image-viewport"><div class="image-stage-label"><span>UV → XYZ / RGB</span><span id="image-view-label">FRONT VIEW</span></div><glyph-image-surface id="image-preview" paused role="img" aria-label="Colored image cells on a three dimensional surface"></glyph-image-surface><div class="image-stage-bottom"><span id="image-count">Loading image cells…</span><span>LOCAL / NO UPLOAD</span></div></div>
+  <div class="image-controls">
+   <div class="image-source"><canvas id="image-source" width="600" height="750" aria-label="Original sample artwork"></canvas><div><span>SOURCE IMAGE</span><p id="image-source-name">Angle / Matter<br>Procedural sample artwork</p><label class="image-file">Choose image<input id="image-file" type="file" accept="image/png,image/jpeg,image/webp"></label></div></div>
+   <label>Surface<select id="image-preset"></select></label><p id="image-preset-note"></p>
+   <label>Depth <output id="image-depth-value">0.95</output><input id="image-depth" type="range" min="0" max="1.5" step="0.05" value="0.95"></label>
+   <label>Viewing angle <output id="image-yaw-value">0°</output><input id="image-yaw" type="range" min="-80" max="80" step="1" value="0"></label>
+   <div class="image-control-row"><label>Cells across<select id="image-density"><option value="64">64 / coarse</option><option value="96" selected>96 / balanced</option><option value="128">128 / detailed</option></select></label><label>Cell element<select id="image-glyph"><option value="●">● points</option><option value="+">+ crosses</option><option value="01.:+=">01 glyphs</option><option value="■">■ squares</option></select></label></div>
+   <label class="image-check"><input id="image-field" type="checkbox"> Add a moving cyan color field</label>
+   <div class="image-actions"><button id="image-front">Align front</button><button id="image-side">Reveal depth ↗</button><button id="image-motion">Animate geometry</button></div>
+   <p id="image-status" role="status" aria-live="polite">Image colors stay attached to their cells.</p>
+  </div>
+ </div>
+ <details class="image-api"><summary>Use this component / custom surface math</summary><pre>// Optional modules: glyph-player.js + glyph-program.js + glyph-image.js
+const image = GlyphImage.fromPixels(imageData, { columns: 96 });
+const component = document.querySelector('glyph-image-surface');
+component.options = {
+  preset: 'anamorphic', depth: 0.95, characters: '●',
+  // Or supply your own Surface / UV → XYZ function:
+  surface: (u, v, c) => [
+    (u - .5) * c.width,
+    (.5 - v) * c.height,
+    Math.sin(u * Math.PI * 4) * c.depth
+  ],
+  // Optional: recolor cells directly, independently of geometry.
+  colorField: cell => cell.u &gt; .5 ? [0.1, 0.9, 1] : cell.color
+};
+component.image = image;</pre></details>
+</section>

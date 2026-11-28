@@ -16,3 +16,6 @@ connection.path
 **/target/
 
 generated/
+
+# Optional local inference runtime/model cache; install with npm run setup:tracking.
+dist/tracking-assets/

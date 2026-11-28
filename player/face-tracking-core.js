@@ -1,0 +1,15 @@
+/* Pure expression stream processing. No camera, DOM or network dependency. */
+(function(root){'use strict';
+const keys=['jawOpen','smile','blink'],clamp=v=>Math.max(0,Math.min(1,v)),neutral=()=>({jawOpen:0,smile:0,blink:0});
+function pose(value){if(!value||keys.some(k=>!Number.isFinite(value[k])||value[k]<0||value[k]>1))throw Error('Tracker needs finite expression coefficients in [0,1].');return Object.fromEntries(keys.map(k=>[k,value[k]]));}
+function coefficients(result){const categories=result?.faceBlendshapes?.[0]?.categories;if(!result?.faceLandmarks?.length||!Array.isArray(categories))return {facePresent:false,weights:neutral()};const get=name=>{const value=categories.find(c=>c.categoryName===name)?.score??0;if(!Number.isFinite(value))throw Error('Invalid model coefficient.');return clamp(value);};return {facePresent:true,weights:{jawOpen:get('jawOpen'),smile:(get('mouthSmileLeft')+get('mouthSmileRight'))/2,blink:(get('eyeBlinkLeft')+get('eyeBlinkRight'))/2}};}
+function geometry(result){const points=result?.faceLandmarks?.[0];if(!points)return null;if(!Array.isArray(points)||points.length<468||points.length>478)throw Error('Invalid face landmark count.');const out=new Float32Array(points.length*3);for(let i=0;i<points.length;i++)out.set([points[i].x,points[i].y,points[i].z],i*3);if(!out.every(v=>Number.isFinite(v)&&Math.abs(v)<=5))throw Error('Invalid face landmark geometry.');return out;}
+class ExpressionFilter{
+ constructor(){this.reset();}
+ reset(){this.baseline=neutral();this.value=neutral();this.raw=neutral();this.lastTimestamp=-Infinity;this.lastSeen=-Infinity;this.lastStep=null;this.facePresent=false;}
+ calibrate(){if(!this.facePresent)throw Error('A visible face is required to calibrate.');this.baseline={...this.raw};this.value=neutral();return {...this.baseline};}
+ update({weights,facePresent,timestamp},now=timestamp){if(!Number.isFinite(timestamp)||!Number.isFinite(now)||timestamp<=this.lastTimestamp||timestamp>now+50||now-timestamp>500)return null;const next=pose(weights);if(typeof facePresent!=='boolean')throw Error('Tracker needs face presence.');this.lastTimestamp=timestamp;this.facePresent=facePresent;if(facePresent){this.lastSeen=now;this.raw=next;}return this.sample(now);}
+ sample(now){if(!Number.isFinite(now))throw Error('Tracker clock must be finite.');const elapsed=this.lastStep===null?50:Math.max(0,Math.min(250,now-this.lastStep));this.lastStep=now;const present=this.facePresent&&now-this.lastSeen<350;for(const k of keys){const base=this.baseline[k],raw=present?this.raw[k]:0,relative=clamp((raw-base)/Math.max(.15,1-base)),target=relative<.025?0:clamp((relative-.025)/.975*1.15),tau=k==='blink'?28:75,alpha=1-Math.exp(-elapsed/tau);this.value[k]+=(target-this.value[k])*alpha;if(this.value[k]<.0001)this.value[k]=0;}return {...this.value};}
+}
+const api={keys,neutral,pose,coefficients,geometry,ExpressionFilter};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GlyphFaceTrackingCore=api;
+})(globalThis);

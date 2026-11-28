@@ -12,13 +12,16 @@ class TypeScriptStore {
  read(){return {ok:true,...structuredClone(this.state)};}
  draft(){return structuredClone(this.state.draft);}
  poll(revision,draftRevision){return String(this.state.revision)===revision&&String(this.state.draft.revision)===draftRevision?{ok:true,unchanged:true}:this.read();}
- summary(){return this.state.presets.map(({source,compiled,...p})=>({...p,sourceBytes:Buffer.byteLength(source),bytes:compiled.manifest.bytes,sourceHash:compiled.manifest.sourceHash}));}
+ summary(){return this.state.presets.map(({source,compiled,...p})=>({...p,componentKind:compiled.manifest.componentKind||'glyph',sourceBytes:Buffer.byteLength(source),bytes:compiled.manifest.bytes,sourceHash:compiled.manifest.sourceHash}));}
  persist(next){fs.writeFileSync(this.file+'.tmp',JSON.stringify(next,null,2),{mode:0o600});fs.renameSync(this.file+'.tmp',this.file);this.state=next;return this.read();}
  commit(source,revision){text(source);if(revision!==this.state.draft.revision)fail(409,'The TypeScript draft changed. Read the latest source before applying.');return this.persist({...this.state,draft:{revision:revision+1,source}}).draft;}
  validatePreset(p){if(!p||p.version!==1||p.kind!=='typescript-component'||typeof p.id!=='string'||!/^component-[a-z0-9-]{1,80}$/.test(p.id)||typeof p.name!=='string'||!p.name.trim()||p.name.length>80||typeof p.description!=='string'||p.description.length>500||Object.keys(p).some(k=>!['version','kind','id','name','description','source','compiled'].includes(k)))fail(400,'Use a named version 1 TypeScript component preset.');text(p.source);}
- async save({preset,expected_revision,expected_draft_revision}){
+ async create({preset,expected_revision}){
+  return this.save({preset,expected_revision},true);
+ }
+ async save({preset,expected_revision,expected_draft_revision},createOnly=false){
   this.validatePreset(preset);if(Object.hasOwn(preset,'compiled'))fail(400,'The server produces compiled artifacts from the exact TypeScript source.');
-  const current=()=>{if(expected_revision!==this.state.revision||expected_draft_revision!==this.state.draft.revision||preset.source!==this.state.draft.source)fail(409,'The library or TypeScript draft changed. Compile the latest source before saving.');};
+  const current=()=>{if(expected_revision!==this.state.revision)fail(409,'The library changed. Read the latest library before saving.');if(createOnly){if(this.state.presets.some(p=>p.id===preset.id))fail(409,'This component already exists. Create a new component id.');}else if(expected_draft_revision!==this.state.draft.revision||preset.source!==this.state.draft.source)fail(409,'The TypeScript draft changed. Compile the latest source before saving.');};
   current();const compiled=await compileRequest({source:preset.source,filename:'component.glyph.ts'});current();
   if(!compiled.ok)fail(400,compiled.diagnostics.map(d=>`Line ${d.line}:${d.column} ${d.code}: ${d.message}`).join('\n').slice(0,5000));
   const list=structuredClone(this.state.presets),index=list.findIndex(p=>p.id===preset.id),saved={...structuredClone(preset),compiled:{previewSource:compiled.previewSource,moduleSource:compiled.moduleSource,manifest:compiled.manifest}};

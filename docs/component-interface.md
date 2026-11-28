@@ -63,3 +63,9 @@ Pure handlers stay synchronous and side-effect-free. Discovery and follow-up cal
 Source-program methods continue to run in the isolated worker and are callable through their adapter. The worker does not receive the page directory or studio credentials. Application-level coordinators can route their public typed results without weakening that boundary.
 
 See [directory, DOM and browser-tool details](component-agent-interface.md). The example’s contracts/organizers live in `player/exchange-model.js`, with orchestration in `dist/shared-exchange.js`. `test-shared-interface.cjs` covers shared caller semantics, mutual discovery, sorting, acknowledgements, replay, invalid payloads and stale callers; `/shared-interface-check.html` verifies the complete animated browser round trip.
+
+## Capture surface adapter
+
+The [/math#capture workshop](capture-surfaces.md) registers `capture/surface` through the same directory with `express` and `illuminate` methods. They separately commit expression weights and regional/per-cell RGB fields. An asset replacement changes the interface incarnation; each committed control update advances its revision. Camera activation, face sample data and export are outside its public method/state surface. This adapter commits synchronously on the page; it does not add cross-flow animated peer transport.
+
+Live camera expression samples use a separately validated transient pose, not a receipt-bearing invocation per frame. Tracking does not advance the manual state's revision or consume the directory ledger. `express` updates the manual baseline; Stop restores it. Camera lifecycle, worker inference and face pixels remain outside the public method surface.

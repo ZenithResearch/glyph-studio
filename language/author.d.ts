@@ -42,7 +42,7 @@ export interface LayerOptions {
   deform?:(point:Readonly<number[]>,context:Context & {u:number;v:number;index:number})=>Vec3;
   color?:string;opacity?:number;size?:number;text?:string;characters?:string;mode?:'hold'|'flicker'|'stream';rate?:number;dynamic?:boolean;
 }
-export interface Frame {descriptor:unknown;buffers:Map<string,Float32Array>;context:Context}
+export interface Frame {descriptor:unknown;buffers:Map<string,Float32Array>;context:Context;colors?:Map<string,Float32Array>}
 export interface Program {
   readonly params:Readonly<Record<string,JSON>>;
   sample(phase:number):Frame;
@@ -83,5 +83,29 @@ export interface GlyphSpec<P extends object,S> {
   build:(A:ProgramAPI,props:DeepReadonly<P>)=>Program;
   component?:ComponentSpec<P,S>;
 }
-export interface GlyphDefinition<P extends object,S> {instantiate(A:ProgramAPI,F:unknown,props?:Partial<P>):{program:Program;component?:unknown;params?:(state:S)=>Record<string,JSON>;metadata:{name:string;description:string;atomic?:string};props:P}}
+export interface GlyphProduct<P,S> {program:Program;component?:unknown;params?:(state:S)=>Record<string,JSON>;sample?:(phase:number)=>Frame;metadata:{name:string;description:string;atomic?:string;kind?:string};props:P}
+export interface ImageResources {imageAPI:unknown;image:unknown}
+export interface GlyphDefinition<P extends object,S> {instantiate(A:ProgramAPI,F:unknown,props?:Partial<P>,resources?:ImageResources):GlyphProduct<P,S>}
 export function defineGlyph<P extends object,S = never>(spec:GlyphSpec<P,S>):GlyphDefinition<P,S>;
+
+/** Image pixels stay local resources. Compiled source contains geometry and color rules. */
+export interface ImageCellContext extends Context {
+ readonly index:number;readonly id:number;readonly column:number;readonly row:number;
+ readonly u:number;readonly v:number;readonly color:Vec3;readonly luminance:number;
+ readonly width:number;readonly height:number;readonly aspect:number;readonly depth:number;
+}
+export interface ImageRenderOptions {
+ depth?:number;animate?:boolean;characters?:string;size?:number;duration?:number;fps?:number;
+ camera?:{distance?:number;yaw?:number;pitch?:number};
+}
+export interface ImageSurfaceSpec<P extends object,S> extends Omit<GlyphSpec<P,S>,'build'> {
+ surface:(u:number,v:number,cell:ImageCellContext,props:DeepReadonly<P>)=>Vec3;
+ colorField?:(cell:ImageCellContext,props:DeepReadonly<P>)=>Vec3;
+ render?:ImageRenderOptions|((props:DeepReadonly<P>)=>ImageRenderOptions);
+  photoTransition?:PhotoTransition<P>;
+}
+/** Color-only receipt animation. progress is a normalized one-shot clock, independent of geometry phase. */
+export interface PhotoTransitionContext {readonly progress:number;readonly u:number;readonly v:number;readonly index:number;readonly id:number;readonly row:number;readonly column:number;readonly from:Vec3;readonly to:Vec3}
+export interface PhotoTransition<P> {duration:number;mode?:'fade'|'sweep'|'radial'|'spiral'|'scatter';stagger?:number;easing?:'linear'|'smoothstep'|'cubic';sample?:(cell:PhotoTransitionContext,props:DeepReadonly<P>)=>number}
+export interface ImageSurfaceDefinition<P extends object,S> extends GlyphDefinition<P,S> {readonly kind:'image-surface'}
+export function defineImageSurface<P extends object,S=never>(spec:ImageSurfaceSpec<P,S>):ImageSurfaceDefinition<P,S>;

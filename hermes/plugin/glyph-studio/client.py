@@ -63,7 +63,7 @@ def call(name, arguments=None):
 
 def main():
     parser=argparse.ArgumentParser(description='Call Glyph Studio functions without the Hermes plugin. Arguments are read as JSON from stdin.')
-    parser.add_argument('tool', choices=['glyph_studio_read','glyph_studio_compile','glyph_studio_apply','glyph_studio_update','glyph_studio_add','glyph_studio_remove','glyph_studio_preview','glyph_studio_audit','glyph_studio_library','glyph_flow_read','glyph_flow_validate','glyph_flow_apply','glyph_flow_edit','glyph_flow_invoke'])
+    parser.add_argument('tool', choices=['glyph_studio_read','glyph_studio_compile','glyph_studio_apply','glyph_studio_update','glyph_studio_add','glyph_studio_remove','glyph_studio_preview','glyph_studio_audit','glyph_studio_library','glyph_flow_read','glyph_flow_validate','glyph_flow_apply','glyph_flow_edit','glyph_flow_invoke','glyph_component_schema','glyph_component_read','glyph_component_compile','glyph_component_draft_update','glyph_component_save','glyph_designer_prompt','glyph_designer_status','glyph_designer_cancel'])
     args=parser.parse_args()
     try:
         data=json.load(sys.stdin) if not sys.stdin.isatty() else {}

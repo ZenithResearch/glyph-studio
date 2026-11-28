@@ -37,8 +37,11 @@ function compile(source, filename='component.glyph.ts') {
   }
   const checkedSource=program.getSourceFile(entry),checker=program.getTypeChecker();
   const exported=checkedSource.statements.find(ts.isExportAssignment);
+  let componentKind='glyph';
   if(exported){
     const definition=checker.getTypeAtLocation(exported.expression),instantiate=checker.getPropertyOfType(definition,'instantiate');
+    const kind=checker.getPropertyOfType(definition,'kind');
+    if(kind&&checker.typeToString(checker.getTypeOfSymbolAtLocation(kind,exported))==='"image-surface"')componentKind='image-surface';
     if(!instantiate || !checker.getSignaturesOfType(checker.getTypeOfSymbolAtLocation(instantiate,exported),ts.SignatureKind.Call).length){
       const p=checkedSource.getLineAndCharacterOfPosition(exported.getStart(checkedSource));
       diagnostics.push({code:'default_definition',line:p.line+1,column:p.character+1,message:'Default export must be a Glyph definition with instantiate(A,F,props), usually defineGlyph(...).'});
@@ -50,12 +53,12 @@ function compile(source, filename='component.glyph.ts') {
   if(!emitted)return {ok:false,diagnostics:[{code:'emit_failed',line:1,column:1,message:'TypeScript did not emit the component.'}]};
   const helper=fs.readFileSync(path.join(__dirname,'author-runtime.js'),'utf8').split("if (typeof module !== 'undefined'")[0];
   const hash=crypto.createHash('sha256').update(source).digest('hex');
-  const previewSource='// Glyph TypeScript → JavaScript. Source SHA256: '+hash+'\nfunction create(A, F, props) {\n"use strict";\n'+helper+
+  const previewSource='// Glyph TypeScript → JavaScript. Source SHA256: '+hash+'\nfunction create(A, F, props, resources) {\n"use strict";\n'+helper+
     '\nconst author = glyphAuthorRuntime(), module = {exports:{}};\n(function(exports, require) {\n'+emitted+
     '\n})(module.exports, name => {if(name !== "@glyph/author") throw Error("Unknown authoring module"); return author;});\n'+
-    'const definition = module.exports.default;\nif (!definition || typeof definition.instantiate !== "function") throw Error("Default export must be defineGlyph(...)");\nreturn definition.instantiate(A, F, props);\n}\n';
+    'const definition = module.exports.default;\nif (!definition || typeof definition.instantiate !== "function") throw Error("Default export must be a Glyph definition");\nreturn definition.instantiate(A, F, props, resources);\n}\n';
   if(Buffer.byteLength(previewSource)>64000)return {ok:false,diagnostics:[{code:'output_limit',line:1,column:1,message:'Compiled component exceeds the studio 64 KB source limit.'}]};
   return {ok:true,diagnostics:[],previewSource,moduleSource:previewSource+'\nexport { create };\n',manifest:{version:1,kind:'glyph-compiled-component',language:'typescript',typescript:ts.version,
-    sourceFile:path.basename(filename),sourceHash:hash,target:'glyph-program/create-v1',runtime:['glyph-program','glyph-flow-core'],bytes:Buffer.byteLength(previewSource)}};
+    sourceFile:path.basename(filename),sourceHash:hash,target:'glyph-program/create-v1',componentKind,runtime:['glyph-program','glyph-flow-core',...(componentKind==='image-surface'?['glyph-image']:[])],bytes:Buffer.byteLength(previewSource)}};
 }
 module.exports={compile};

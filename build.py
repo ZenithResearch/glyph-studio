@@ -47,9 +47,9 @@ flow=flow.replace('<link rel="stylesheet" href="component-agent.css">','<style>'
 design=(dist/'design-system.html').read_text()
 for name in ['design-tokens.css','design-system.css']:
     design=design.replace('<link rel="stylesheet" href="'+name+'">','<style>'+(dist/name).read_text()+'</style>')
-for name in ['scene.js','glyph-player.js','glyph-flow.js','glyph-design.js','design-system.js']:
+for name in ['scene.js','glyph-player.js','glyph-flow.js','glyph-program.js','glyph-image.js','glyph-agent.js','glyph-design.js','design-system.js']:
     design=design.replace('<script defer src="'+name+'"></script>','')
-design=design.replace('</body>',''.join('<script>'+(dist/name).read_text()+'</script>' for name in ['scene.js','glyph-player.js','glyph-flow.js','glyph-design.js','design-system.js'])+'</body>')
+design=design.replace('</body>',''.join('<script>'+(dist/name).read_text()+'</script>' for name in ['scene.js','glyph-player.js','glyph-flow.js','glyph-program.js','glyph-image.js','glyph-agent.js','glyph-design.js','design-system.js'])+'</body>')
 design=design.replace('href="/"','href="Glyph%20Studio.html"').replace('href="/flow"','href="Glyph%20Flow%20-%20Components.html"').replace('href="components.html"','href="https://github.com/ZenithResearch/glyph-studio/blob/main/docs/web-components.md"')
 (root/'Glyph - Design System.html').write_text(design.replace('href="/presets"','href="Glyph%20-%20Preset%20Workshop.html"'))
 workshop=(dist/'preset-designer.html').read_text()
@@ -88,7 +88,7 @@ life=life.replace('href="/"','href="Glyph%20Studio.html"').replace('href="betta.
 shutil.copyfile(dist/'presets'/'zenith.scene.json',root/'zenith-open-consultancy.scene.json')
 (root/'Glyph Studio - Read me.txt').write_text('Run the source with npm run dev, or npm run dev:agent for on-device Hermes.\nSee glyph-studio/README.md for setup. Standalone HTML works offline without the agent.\n')
 def public(file):
-    return file.is_file() and not any(x in file.parts for x in ('__pycache__','.runtime','.hermes-home','.openai','target')) and file.suffix!='.pyc' and file.name!='connection.path'
+    return file.is_file() and not any(x in file.parts for x in ('tracking-assets','__pycache__','.runtime','.hermes-home','.openai','target')) and file.suffix!='.pyc' and file.name!='connection.path'
 source=[site/'README.md',site/'package.json',site/'package-lock.json',site/'tsconfig.json',site/'.gitignore',site/'build.py',site/'.cargo/config.toml',*sorted(site.glob('test-*.js')),*sorted(site.glob('test-*.cjs')),*sorted(dist.rglob('*')),*sorted(hermes.rglob('*')),*sorted((site/'player').rglob('*')),*sorted((site/'scripts').rglob('*')),*sorted((site/'rust').rglob('*')),*sorted((site/'docs').rglob('*')),*sorted((site/'language').rglob('*')),*sorted((site/'.agents').rglob('*'))]
 with zipfile.ZipFile(root/'glyph-studio.zip','w',zipfile.ZIP_DEFLATED) as archive:
     for file in [root/'Glyph Studio.html',root/'Glyph - Math Lab.html',root/'Glyph - Preset Workshop.html',root/'Glyph - Design System.html',root/'Glyph Flow - Components.html',root/'Zenith Open Consultancy.html',root/'Betta - Glyph Study.html',root/'Anima - Living Glyph Studies.html',root/'zenith-open-consultancy.scene.json',root/'Glyph Studio - Read me.txt']:

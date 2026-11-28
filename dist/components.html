@@ -1,7 +1,333 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glyph / components</title><script defer src="glyph-player.js"></script><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glyph / components</title><script defer src="glyph-player.js"></script><script defer src="glyph-program.js"></script><style>
 :root{color-scheme:dark;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:#080c0d;color:#a7b8bc}*{box-sizing:border-box}body{max-width:1120px;margin:0 auto;padding:32px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #233135;padding-bottom:18px}a{color:#86d6ee}h1{font-size:14px;color:#86d6ee;font-weight:400;letter-spacing:2px}main{display:grid;grid-template-columns:1.5fr 1fr;gap:32px;align-items:center}glyph-scene{width:100%;aspect-ratio:1;min-width:0}.copy{max-width:340px}h2{color:#e0e5e2;font:400 30px/1.2 system-ui;letter-spacing:-1px}.copy p{line-height:1.9}button{background:#0c191d;border:1px solid #4c737f;color:#b5e5f4;padding:10px 14px;font:11px ui-monospace,monospace;cursor:pointer}button:hover{background:#183239}button:focus-visible{outline:2px solid #86d6ee;outline-offset:4px}.actions{display:flex;gap:10px}.status{font-size:10px;color:#7b8b90;margin-top:20px}pre{background:#0c1416;padding:18px;overflow:auto;font-size:10px;color:#86d6ee}footer{border-top:1px solid #233135;padding-top:20px}#reply{min-height:22px;color:#86d6ee}@media(max-width:760px){body{padding:18px}main{grid-template-columns:1fr;gap:0}.copy{max-width:none}glyph-scene{max-height:60svh}h2{font-size:26px}}</style></head><body>
 <header><h1>GLYPH / COMPONENTS</h1><a href="/design">Design system ↗</a><a href="flow.html">Functional handoffs ↗</a><a href="/">Open studio ↗</a></header>
 <main><glyph-scene id="demo" src="presets/zenith.scene.json" role="group" aria-label="Rotating Zenith scene with a real HTML button attached to its shell"><glyph-anchor object="shell" position="1.3 0 0"><button id="attached">Open a conversation ↗</button></glyph-anchor></glyph-scene><section class="copy"><p>01 / HTML IN OBJECT SPACE</p><h2>Give the page<br>a little depth.</h2><p>The scene moves on the GPU. The button stays a real HTML button—with keyboard focus, your own styles, and normal click events.</p><div class="actions"><button id="toggle">Pause motion</button><button id="wasm">Use Rust geometry</button></div><p id="reply" role="status" aria-live="polite"></p><p class="status" id="backend">Loading player…</p></section></main>
+<!-- image-surfaces:start --><style>#image-surfaces{border-top:1px solid #294047;padding:46px 0 36px;margin:20px 0;scroll-margin-top:20px}#image-surfaces .image-intro{max-width:630px;margin-bottom:30px}#image-surfaces .image-intro>span{color:#d9f87c;font-size:10px;letter-spacing:2px}#image-surfaces h2{font-size:40px;margin:15px 0;color:#e7eee7}#image-surfaces p{line-height:1.8;color:#8da2a5}#image-surfaces .image-workbench{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);border:1px solid #294047;background:#0a1012}#image-surfaces .image-viewport{position:relative;min-width:0;background:radial-gradient(ellipse at 35% 45%,#142125,transparent 65%);display:flex;flex-direction:column;justify-content:center}#image-surfaces glyph-image-surface{width:100%;aspect-ratio:1;display:block}#image-surfaces .image-stage-label,#image-surfaces .image-stage-bottom{display:flex;justify-content:space-between;position:absolute;left:22px;right:22px;z-index:1;color:#6e8a90;font-size:9px;letter-spacing:1px;pointer-events:none}#image-surfaces .image-stage-label{top:18px}#image-surfaces .image-stage-bottom{bottom:18px}#image-surfaces .image-controls{padding:26px;border-left:1px solid #294047;font-size:11px}#image-surfaces .image-controls>label{display:block;margin:19px 0 0;color:#bed0ce}#image-surfaces output{float:right;color:#d9f87c}#image-surfaces input[type=range]{display:block;width:100%;accent-color:#d9f87c;margin:12px 0}#image-surfaces select{display:block;width:100%;background:#0e1b1e;color:#d5e4df;border:1px solid #314b50;padding:9px;margin-top:8px;font:11px ui-monospace,monospace}#image-surfaces .image-source{display:flex;gap:18px;align-items:center;border-bottom:1px solid #294047;padding-bottom:22px}#image-surfaces .image-source canvas{width:78px;height:auto;border:1px solid #527078}#image-surfaces .image-source span{font-size:9px;color:#7a9497;letter-spacing:1px}#image-surfaces .image-source p{font-size:10px;margin:4px 0 10px}#image-surfaces .image-file{display:block;color:#d9f87c;cursor:pointer;font-size:10px}#image-surfaces .image-file input{display:block;max-width:200px;margin-top:6px;font-size:9px;color:#8da2a5}#image-surfaces #image-preset-note{min-height:34px;font-size:10px;margin:9px 0}#image-surfaces .image-control-row{display:flex;gap:12px;margin-top:20px}#image-surfaces .image-control-row label{flex:1}#image-surfaces .image-check{font-size:10px}#image-surfaces .image-check input{accent-color:#d9f87c}#image-surfaces .image-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}#image-surfaces button{font-size:10px;padding:9px}#image-surfaces #image-status{font-size:10px;min-height:34px;margin-bottom:0;color:#a6bba5}#image-surfaces .image-api{margin-top:20px;color:#8aa2a8}#image-surfaces summary{cursor:pointer;padding:10px 0}#image-surfaces pre{font-size:10px;line-height:1.8}#image-surfaces :focus-visible{outline:2px solid #d9f87c;outline-offset:3px}@media(max-width:780px){#image-surfaces .image-workbench{grid-template-columns:1fr}#image-surfaces .image-controls{border-left:0;border-top:1px solid #294047}#image-surfaces h2{font-size:32px}#image-surfaces .image-stage-bottom{font-size:8px;letter-spacing:0}}
+</style><section id="image-surfaces" aria-labelledby="image-heading">
+ <div class="image-intro"><p><a href="/math#language">Design an image component from a prompt or dictation ↗</a></p><span>02 / IMAGE AS MATERIAL</span><h2 id="image-heading">Color has a coordinate.</h2><p>Every cell gets its color from the image. Bend the surface, change your angle, and watch the same colored cells reveal a different form.</p></div>
+ <div class="image-workbench">
+  <div class="image-viewport"><div class="image-stage-label"><span>UV → XYZ / RGB</span><span id="image-view-label">FRONT VIEW</span></div><glyph-image-surface id="image-preview" paused role="img" aria-label="Colored image cells on a three dimensional surface"></glyph-image-surface><div class="image-stage-bottom"><span id="image-count">Loading image cells…</span><span>LOCAL / NO UPLOAD</span></div></div>
+  <div class="image-controls">
+   <div class="image-source"><canvas id="image-source" width="600" height="750" aria-label="Original sample artwork"></canvas><div><span>SOURCE IMAGE</span><p id="image-source-name">Angle / Matter<br>Procedural sample artwork</p><label class="image-file">Choose image<input id="image-file" type="file" accept="image/png,image/jpeg,image/webp"></label></div></div>
+   <label>Surface<select id="image-preset"></select></label><p id="image-preset-note"></p>
+   <label>Depth <output id="image-depth-value">0.95</output><input id="image-depth" type="range" min="0" max="1.5" step="0.05" value="0.95"></label>
+   <label>Viewing angle <output id="image-yaw-value">0°</output><input id="image-yaw" type="range" min="-80" max="80" step="1" value="0"></label>
+   <div class="image-control-row"><label>Cells across<select id="image-density"><option value="64">64 / coarse</option><option value="96" selected>96 / balanced</option><option value="128">128 / detailed</option></select></label><label>Cell element<select id="image-glyph"><option value="●">● points</option><option value="+">+ crosses</option><option value="01.:+=">01 glyphs</option><option value="■">■ squares</option></select></label></div>
+   <label class="image-check"><input id="image-field" type="checkbox"> Add a moving cyan color field</label>
+   <div class="image-actions"><button id="image-front">Align front</button><button id="image-side">Reveal depth ↗</button><button id="image-motion">Animate geometry</button></div>
+   <p id="image-status" role="status" aria-live="polite">Image colors stay attached to their cells.</p>
+  </div>
+ </div>
+ <details class="image-api"><summary>Use this component / custom surface math</summary><pre>// Optional modules: glyph-player.js + glyph-program.js + glyph-image.js
+const image = GlyphImage.fromPixels(imageData, { columns: 96 });
+const component = document.querySelector('glyph-image-surface');
+component.options = {
+  preset: 'anamorphic', depth: 0.95, characters: '●',
+  // Or supply your own Surface / UV → XYZ function:
+  surface: (u, v, c) => [
+    (u - .5) * c.width,
+    (.5 - v) * c.height,
+    Math.sin(u * Math.PI * 4) * c.depth
+  ],
+  // Optional: recolor cells directly, independently of geometry.
+  colorField: cell => cell.u &gt; .5 ? [0.1, 0.9, 1] : cell.color
+};
+component.image = image;</pre></details>
+</section>
+<script>window.addEventListener("DOMContentLoaded",()=>{
+/* Glyph Image — optional per-cell image colors and custom surfaces. */
+/* Optional image cells: stable UV identity, independent XYZ geometry and per-cell RGB. */
+(function(root){'use strict';
+const MAX_CELLS=24000,MAX_PIXELS=16777216;let photoReceiverSerial=0;
+const presets=Object.freeze([
+ {id:'plane',name:'Image plane',description:'Image aspect ratio, with one RGB color per cell.'},
+ {id:'bend',name:'Curved sheet',description:'Bend the image around a vertical cylinder without changing its UV colors.'},
+ {id:'ripple',name:'Ripple field',description:'Concentric depth waves under a stable image grid.'},
+ {id:'fold',name:'Accordion',description:'Fold a colored sheet along vertical creases.'},
+ {id:'relief',name:'Luminance relief',description:'Use image brightness as authored depth; this is not measured depth.'},
+ {id:'anamorphic',name:'Perspective illusion',description:'Depth compensated for the front camera: aligned head-on, distorted from the side.'},
+ {id:'sphere',name:'Sphere wrap',description:'Image UVs and per-cell colors wrapped around a spherical carrier.'},
+ {id:'torus',name:'Torus wrap',description:'Image UVs and per-cell colors carried around a toroidal surface.'}
+].map(Object.freeze));
+function number(x,min,max,name){if(!Number.isFinite(x)||x<min||x>max)throw Error(name+' needs '+min+'..'+max+'.');return x;}
+function integer(x,min,max,name){number(x,min,max,name);if(!Number.isInteger(x))throw Error(name+' must be an integer.');return x;}
+function rgb(v){if(!v||v.length!==3)throw Error('Return three RGB channels.');return Array.from(v,x=>number(x,0,1,'RGB'));}
+// Copy pixels once. Sampling is CPU-side, not a texture overlay or a CSS mask.
+function fromPixels(image,{columns=128,rows,alphaCutoff=128}={}){
+ const width=integer(image?.width,1,8192,'Image width'),height=integer(image?.height,1,8192,'Image height');
+ if(width*height>MAX_PIXELS||!image.data||image.data.length!==width*height*4)throw Error('Supply at most 16 megapixels of RGBA bytes.');
+ if(!(image.data instanceof Uint8Array||image.data instanceof Uint8ClampedArray))throw Error('RGBA data needs a byte array.');
+ const aspect=width/height;if(aspect<1/32||aspect>32)throw Error('Image aspect needs 1:32..32:1.');
+ integer(columns,2,512,'Columns');rows=rows??Math.max(2,Math.round(columns/aspect));integer(rows,2,512,'Rows');integer(alphaCutoff,1,255,'Alpha cutoff');
+ if(columns*rows>MAX_CELLS)throw Error('Image cell budget exceeds '+MAX_CELLS+'.');
+ const cells=[];for(let y=0;y<rows;y++)for(let x=0;x<columns;x++){
+  const u=(x+.5)/columns,v=(y+.5)/rows,offset=(Math.min(height-1,Math.floor(v*height))*width+Math.min(width-1,Math.floor(u*width)))*4;
+  if(image.data[offset+3]<alphaCutoff)continue;
+  const color=Object.freeze([image.data[offset]/255,image.data[offset+1]/255,image.data[offset+2]/255]);
+  cells.push(Object.freeze({index:cells.length,id:y*columns+x,column:x,row:y,u,v,color,luminance:color[0]*.2126+color[1]*.7152+color[2]*.0722}));
+ }
+ if(!cells.length)throw Error('The image has no visible cells.');
+ const height3D=aspect>=1?3.2/aspect:3.2,width3D=height3D*aspect;
+ return Object.freeze({type:'glyph-image-cells',width,height,aspect,columns,rows,count:cells.length,width3D,height3D,cells:Object.freeze(cells)});
+}
+function options(value={}){
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!['preset','depth','animate','characters','size','camera','surface','colorField','duration','fps'].includes(k)))throw Error('Use documented image surface options.');
+ const o={preset:'anamorphic',depth:.75,animate:false,characters:'●',size:8,duration:12,fps:30,...value};
+ if(!presets.some(p=>p.id===o.preset))throw Error('Unknown image surface preset.');number(o.depth,0,1.5,'Depth');number(o.size,3,24,'Glyph size');number(o.duration,1,120,'Duration');integer(o.fps,1,60,'FPS');
+ if(typeof o.animate!=='boolean'||typeof o.characters!=='string'||!o.characters.length||o.characters.length>128)throw Error('Invalid glyph or animation options.');
+ if(o.surface!==undefined&&typeof o.surface!=='function'&&typeof o.surface?.at!=='function')throw Error('Surface needs a function or GlyphProgram.Surface.');
+ if(o.colorField!==undefined&&o.colorField!==null&&typeof o.colorField!=='function')throw Error('Color field needs a synchronous RGB evaluator.');
+ const camera={distance:5,yaw:0,pitch:0,...o.camera};number(camera.distance,3.5,10,'Camera distance');number(camera.yaw,-Math.PI*2,Math.PI*2,'Yaw');number(camera.pitch,-1.5,1.5,'Pitch');
+ return {...o,camera};
+}
+function point(image,cell,o,c){
+ const x=(cell.u-.5)*image.width3D,y=(.5-cell.v)*image.height3D,depth=o.depth,phase=o.animate?c.phase*2*Math.PI:0;
+ const context={...c,...cell,width:image.width3D,height:image.height3D,aspect:image.aspect,depth};
+ if(o.surface){if(typeof o.surface==='function')return o.surface(cell.u,cell.v,context);const s=o.surface;return s.at(s.u[0]+cell.u*(s.u[1]-s.u[0]),s.v[0]+cell.v*(s.v[1]-s.v[0]),context);}
+ if(o.preset==='bend'){
+  const bend=depth*1.8;if(bend<1e-8)return [x,y,0];const radius=image.width3D/bend,angle=(cell.u-.5)*bend;
+  return [radius*Math.sin(angle),y,radius*(1-Math.cos(angle))];
+ }
+ if(o.preset==='fold')return [x,y,depth*(Math.abs(((cell.u*6)%2)-1)-.5)];
+ if(o.preset==='relief')return [x,y,depth*(cell.luminance-.5)];
+ if(o.preset==='ripple')return [x,y,depth*.5*Math.cos(Math.hypot(x,y)*5-phase)];
+ if(o.preset==='sphere'){const a=cell.u*Math.PI*2,b=(.5-cell.v)*Math.PI;return [1.25*Math.cos(b)*Math.sin(a),1.25*Math.sin(b),1.25*Math.cos(b)*Math.cos(a)];}
+ if(o.preset==='torus'){const a=cell.u*Math.PI*2,b=cell.v*Math.PI*2,r=1+.38*Math.cos(b);return [r*Math.cos(a),.38*Math.sin(b),r*Math.sin(a)];}
+ if(o.preset==='anamorphic'){
+  // For the reference view yaw=pitch=0: x'/(distance-z) == x/distance.
+  const z=depth*(.65*Math.sin(cell.u*Math.PI*4+phase)+.35*Math.cos(cell.v*Math.PI*4-phase));
+  return [x*(5-z)/5,y*(5-z)/5,z];
+ }
+ return [x,y,0];
+}
+function createProgram(A,image,settings={}){
+ if(image?.type!=='glyph-image-cells'||!Object.isFrozen(image)||!image.count||image.count>MAX_CELLS)throw Error('Use fromPixels() to create image cells.');
+ const o=options(settings),colors=new Float32Array(image.count*3),scratchColors=new Float32Array(image.count*3);
+ for(const cell of image.cells)colors.set(cell.color,cell.index*3);
+ const geometry=new A.BufferGeometry(image.count,(out,c)=>{for(const cell of image.cells){const p=point(image,cell,o,c);if(!p||p.length!==3||!Array.from(p).every(Number.isFinite))throw Error('Surface must return finite XYZ.');out.set([...p,cell.id,cell.u,cell.v],cell.index*6);}});
+ const program=new A.Program({root:new A.Layer('image',geometry,{color:'white',characters:o.characters,size:o.size,dynamic:o.animate||!!o.surface}),camera:o.camera,duration:o.duration,fps:o.fps});
+ const bundle={image,program,options:o,sample(phase){
+  // Validate RGB before sampling geometry; an invalid color field cannot corrupt the last frame.
+  if(o.colorField){const context=program.context(phase);for(const cell of image.cells)scratchColors.set(rgb(o.colorField({...context,...cell,width:image.width3D,height:image.height3D,aspect:image.aspect,depth:o.depth})),cell.index*3);}
+  const frame=program.sample(phase);if(o.colorField)colors.set(scratchColors);return {...frame,colors:new Map([['image',colors]])};
+ }};bundle.sample(0);return bundle;
+}
+function samplePixels(){const width=80,height=100,data=new Uint8ClampedArray(width*height*4);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const i=(y*width+x)*4,inside=Math.hypot((x-40)/34,(y-48)/34)<1,stripe=y>34&&y<65&&y%5<2;data.set(inside?(stripe?[203,239,112,255]:[245-y,98+y,65+y,255]):[28,44,57,255],i);}return {width,height,data};}
+function definition(value){
+ const keys=(o,allowed)=>{if(!o||typeof o!=='object'||Array.isArray(o)||Object.keys(o).length!==allowed.length||Object.keys(o).some(k=>!allowed.includes(k)))throw Error('Invalid image component definition.');};
+ keys(value,['version','kind','id','atomic','surface','appearance','sampling','animation','camera',...(Object.hasOwn(value||{},'transition')?['transition']:[])]);
+ if(value.transition!==undefined){keys(value.transition,['duration','mode','stagger','easing']);photoTransition(value.transition);}
+ if(value.version!==1||value.kind!=='image-surface-component'||value.id!=='image-surface'||value.atomic!=='molecule')throw Error('Use a version 1 image-surface molecule.');
+ keys(value.surface,['preset','depth']);keys(value.appearance,['behavior','characters','size']);keys(value.sampling,['columns','alphaCutoff']);keys(value.animation,['enabled','duration']);keys(value.camera,['yaw','pitch','distance']);
+ if(value.appearance.behavior!=='image-color')throw Error('Use the image-color appearance behavior.');
+ integer(value.sampling.columns,2,128,'Columns');integer(value.sampling.alphaCutoff,1,255,'Alpha cutoff');
+ options({preset:value.surface.preset,depth:value.surface.depth,characters:value.appearance.characters,size:value.appearance.size,animate:value.animation.enabled,duration:value.animation.duration,camera:value.camera});
+ return structuredClone(value);
+}
+function fromDefinition(A,pixels,value){const d=definition(value),bundle=createProgram(A,fromPixels(pixels,d.sampling),{preset:d.surface.preset,depth:d.surface.depth,characters:d.appearance.characters,size:d.appearance.size,animate:d.animation.enabled,duration:d.animation.duration,camera:d.camera});return {...bundle,...(d.transition?{photoTransition:d.transition}:{})};}
+function map(A,image,surface,settings={}){if(!surface)throw Error('Supply the receiving surface evaluator.');return createProgram(A,image,{...settings,surface});}
+function photoTransition(value){
+ if(value===undefined)return {duration:0,mode:'fade',stagger:.65,easing:'smoothstep'};
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!['duration','mode','stagger','easing','sample'].includes(k)))throw Error('Use documented photo transition settings.');
+ const c={duration:2.4,mode:'radial',stagger:.65,easing:'smoothstep',...value};number(c.duration,0,12,'Transition duration');number(c.stagger,0,.95,'Transition stagger');
+ if(!['fade','sweep','radial','spiral','scatter'].includes(c.mode)||!['linear','smoothstep','cubic'].includes(c.easing)||c.sample!==undefined&&typeof c.sample!=='function')throw Error('Invalid photo transition mode, easing or sample function.');return c;
+}
+// A color-only decorator with an explicit, reproducible transition clock.
+function photoBehavior(bundle,settings={}){
+ if(!bundle?.image?.cells||typeof bundle.sample!=='function'||!bundle.program)throw Error('Attach photo reception to an image-cell program.');
+ const image=bundle.image,pending=new Map(),output=new Float32Array(image.count*3),scratch=new Float32Array(output.length),identity=root.crypto?.randomUUID?.()||'receiver-'+(++photoReceiverSerial);
+ let serial=0,revision=0,active=null,origin=null,progress=1,lastPhase=0,flightInputs=null,configured=photoTransition(settings.transition??bundle.photoTransition),flight=configured,dimensions={width:0,height:0};
+ const state=()=>({revision,hasPhoto:!!active,cells:image.count,...dimensions});
+ function inputs(from,to){return image.cells.map(cell=>Object.freeze({...cell,from:Object.freeze(Array.from(from.subarray(cell.index*3,cell.index*3+3))),to:Object.freeze(Array.from(to.subarray(cell.index*3,cell.index*3+3)))}));}
+ function interpolate(from,to,config,p,out,contexts){for(const cell of image.cells){let t=p;if(p>0&&p<1){
+   if(config.sample)t=number(config.sample({...contexts[cell.index],progress:p}),0,1,'Transition sample');
+   else {const u=cell.u,v=cell.v,r=Math.hypot(u-.5,v-.5)/Math.SQRT1_2,rank=config.mode==='sweep'?u:config.mode==='radial'?r:config.mode==='spiral'?((Math.atan2(v-.5,u-.5)/Math.PI/2+1)%1+r)*.5:config.mode==='scatter'?((Math.imul(cell.id+1,1664525)+1013904223)>>>0)/4294967296:0;t=config.mode==='fade'?p:Math.max(0,Math.min(1,(p-rank*config.stagger)/(1-config.stagger)));if(config.easing==='smoothstep')t=t*t*(3-2*t);if(config.easing==='cubic')t=1-Math.pow(1-t,3);}
+  }for(let k=0;k<3;k++){const n=cell.index*3+k;out[n]=from[n]+(to[n]-from[n])*t;}}
+ }
+ function current(){if(!active)return bundle.sample(lastPhase).colors.get('image');interpolate(origin,active,flight,progress,scratch,flightInputs);return scratch;}
+ const object=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false}),int={type:'integer',minimum:0,maximum:Number.MAX_SAFE_INTEGER},result=object({revision:int,hasPhoto:{type:'boolean'},cells:int,width:int,height:int});
+ const signature={description:'Receive a local photo as per-cell color state while preserving geometry and component logic.',state:result,methods:{
+  receivePhoto:{description:'Commit a staged local photo to RGB state and animate its colors using the component’s transition. The receipt acknowledges target state; the visual transition may still be running.',input:object({photo:{type:'string',minLength:1,maxLength:120}}),output:result},
+  resetPhoto:{description:'Remove received photo colors and restore the underlying appearance.',input:object({}),output:result}
+ }};
+ const appearance={
+  get state(){return state();},get colors(){return active?active.slice():null;},get displayColors(){return current().slice();},
+  get transitionState(){return {active:!!active&&progress<1,progress,duration:flight.duration,mode:flight.sample?'custom':flight.mode};},
+  configureTransition(value){configured=photoTransition(value);},
+  seek(value){number(value,0,1,'Transition progress');if(active)interpolate(origin,active,flight,value,scratch,flightInputs);progress=value;return this.transitionState;},
+  advance(seconds){number(seconds,0,60,'Transition elapsed seconds');return this.seek(Math.min(1,progress+(flight.duration?seconds/flight.duration:1)));},
+  describe:()=>structuredClone(signature),
+  offer(pixels){
+   const width=integer(pixels?.width,1,8192,'Photo width'),height=integer(pixels?.height,1,8192,'Photo height');
+   if(width*height>MAX_PIXELS||!(pixels.data instanceof Uint8Array||pixels.data instanceof Uint8ClampedArray)||pixels.data.length!==width*height*4)throw Error('Supply at most 16 megapixels of local RGBA bytes.');
+   const rgba=new Float32Array(image.count*4);for(const c of image.cells){const source=(Math.min(height-1,Math.floor(c.v*height))*width+Math.min(width-1,Math.floor(c.u*width)))*4;for(let k=0;k<4;k++)rgba[c.index*4+k]=pixels.data[source+k]/255;}
+   if(pending.size>=4)pending.delete(pending.keys().next().value);const photo='photo-'+identity+'-'+(++serial);pending.set(photo,{rgba,width,height});return {photo};
+  },
+  invoke(method,payload){
+   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('Use the photo method’s object contract.');
+   if(method==='receivePhoto'){
+    if(Object.keys(payload).length!==1||typeof payload.photo!=='string'||!pending.has(payload.photo))throw Error('Stage a local photo on this component before receiving it.');
+    const photo=pending.get(payload.photo),base=current().slice(),next=new Float32Array(image.count*3);
+    for(let i=0;i<image.count;i++){const alpha=photo.rgba[i*4+3];for(let k=0;k<3;k++)next[i*3+k]=base[i*3+k]*(1-alpha)+photo.rgba[i*4+k]*alpha;}
+    // Reject invalid custom math before consuming the resource or committing state.
+    const candidateInputs=configured.sample?inputs(base,next):null;if(configured.sample)for(const p of [.001,.25,.5,.75,.999])interpolate(base,next,configured,p,scratch,candidateInputs);
+    origin=base;active=next;flightInputs=candidateInputs;flight={...configured};progress=flight.duration?0:1;dimensions={width:photo.width,height:photo.height};pending.delete(payload.photo);
+   }else if(method==='resetPhoto'){if(Object.keys(payload).length)throw Error('resetPhoto accepts an empty object.');active=null;origin=null;flightInputs=null;progress=1;dimensions={width:0,height:0};}
+   else throw Error('Choose receivePhoto or resetPhoto.');
+   revision++;return state();
+  }
+ };
+ return {...bundle,appearance,sample(phase){lastPhase=phase;const frame=bundle.sample(phase);if(!active)return frame;output.set(current());const colors=new Map(frame.colors);colors.set('image',output);return {...frame,colors};}};
+}
+function componentSource(value){
+ const d=definition(value),bodies={plane:'return [x,y,0];',bend:'const bend=depth*1.8;if(bend<1e-8)return [x,y,0];const r=c.width/bend,a=(u-.5)*bend;return [r*Math.sin(a),y,r*(1-Math.cos(a))];',fold:'return [x,y,depth*(Math.abs(((u*6)%2)-1)-.5)];',relief:'return [x,y,depth*(c.luminance-.5)];',ripple:'return [x,y,depth*.5*Math.cos(Math.hypot(x,y)*5-phase)];',anamorphic:'const z=depth*(.65*Math.sin(u*Math.PI*4+phase)+.35*Math.cos(v*Math.PI*4-phase));return [x*(5-z)/5,y*(5-z)/5,z];',sphere:'const a=u*Math.PI*2,b=(.5-v)*Math.PI;return [1.25*Math.cos(b)*Math.sin(a),1.25*Math.sin(b),1.25*Math.cos(b)*Math.cos(a)];',torus:'const a=u*Math.PI*2,b=v*Math.PI*2,r=1+.38*Math.cos(b);return [r*Math.cos(a),.38*Math.sin(b),r*Math.sin(a)];'};
+ return `import { defineImageSurface, schema, methods } from '@glyph/author';
+type Props = { depth:number };
+type State = { depth:number };
+const bounded=schema.number({minimum:0,maximum:1.5});
+const method=methods<State>();
+export default defineImageSurface<Props,State>({
+ name:'Image surface',
+ description:'A molecule combining surface geometry, image-color behavior and glyph cells.',
+ atomic:'molecule',
+ props:schema.object({depth:bounded}),defaults:{depth:${d.surface.depth}},
+ render:${JSON.stringify({characters:d.appearance.characters,size:d.appearance.size,animate:d.animation.enabled,duration:d.animation.duration,camera:d.camera})},
+ surface(u,v,c,p){
+  const x=(u-.5)*c.width,y=(.5-v)*c.height,depth=Number(c.params.depth??p.depth),phase=${d.animation.enabled?'c.phase*Math.PI*2':'0'};
+  ${bodies[d.surface.preset]}
+ },
+ colorField:c=>c.color,
+ ${d.transition?'photoTransition:'+JSON.stringify(d.transition)+',':''}
+ component:{state:schema.object({depth:bounded}),initial:p=>({depth:p.depth}),
+  methods:{sculpt:method(bounded,bounded,(state,depth)=>({state:{...state,depth},result:depth}),{description:'Set surface depth while preserving source image colors.'})},
+  organize:(s,b)=>[{id:'depth',label:'DEPTH / '+s.depth.toFixed(2),x:b.width/2,y:b.height/2}],params:s=>({depth:s.depth})}
+});
+`;
+}
+const api=Object.freeze({presets,MAX_CELLS,fromPixels,createProgram,options,samplePixels,definition,fromDefinition,map,photoTransition,photoBehavior,componentSource});
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GlyphImage=api;
+})(globalThis);
+
+/* Image surfaces are ordinary optional Program components; no camera or face dependency. */
+(function(root){'use strict';const I=root.GlyphImage,A=root.GlyphProgram;
+class GlyphImageSurface extends A.GlyphProgramElement{
+ constructor(){super();this._imageOptions={};this._imageLoad=0;this._appearanceEpoch=0;}
+ configure({image=this.image,options=this._imageOptions}={}){const validated=I.options(options),next=I.createProgram(A,image,validated);this.cancelLoad();this._installed=null;this._imageBundle=next;this._appearanceEpoch++;this._photoFailed=false;this._imageOptions=validated;this.program=next.program;this.draw();return this;}
+ set image(value){this.configure({image:value});}
+ get image(){return this._imageBundle?.image||null;}
+ set options(value){const validated=I.options(value);if(this.image)this.configure({options:validated});else this._imageOptions=validated;}
+ get options(){return {...this._imageOptions,camera:this._imageOptions.camera?{...this._imageOptions.camera}:undefined};}
+ installComponent(create,{flowCore,props={}}={}){if(typeof create!=='function'||!flowCore||!this.image)throw Error('Supply a compiled create function, flowCore, and a local image first.');const product=create(A,flowCore,props,{imageAPI:I,image:this.image});if(!(product?.program instanceof A.Program)||typeof product.sample!=='function'||product.metadata?.kind!=='image-surface')throw Error('Install a compiled defineImageSurface component.');product.sample(0);const definition=product.component?flowCore.definition(product.component):null;this.cancelLoad();this._installed={product,flowCore,definition,state:definition?.initial??null};this._imageBundle=product;this._appearanceEpoch++;this._photoFailed=false;this.program=product.program;this.draw();return this;}
+ get interface(){return this._installed?.definition?.interface.describe()||null;}
+ get state(){return this._installed?structuredClone(this._installed.state):null;}
+ invoke(method,payload){const instance=this._installed;if(!instance?.definition)throw Error('Install a typed image component first.');const next=instance.flowCore.prepare(instance.definition,instance.state,payload,method),previous=this.program.params;try{this.program.setParams(instance.product.params?instance.product.params(next.state):next.state);instance.product.sample(this.frame/this.total);}catch(e){this.program.setParams(previous);throw e;}instance.state=next.state;this.draw();return structuredClone(next.result);}
+ get appearance(){if(!this._imageBundle)throw Error('Configure the receiving component first.');if(!this._imageBundle.appearance)this._imageBundle=I.photoBehavior(this._imageBundle,{transition:this._photoTransition});return this._imageBundle.appearance;}
+ set photoTransition(value){const next=I.photoTransition(value);this._imageBundle?.appearance?.configureTransition(next);this._photoTransition=next;}
+ get photoTransition(){return this._photoTransition?{...this._photoTransition}:undefined;}
+ get appearanceState(){return this.appearance.state;}
+ invokeAppearance(method,payload){const result=this.appearance.invoke(method,payload);this.cancelLoad();this._photoFailed=false;this._photoLast=0;this.draw();this.updatePlayback();this.dispatchEvent(new CustomEvent('glyph-appearance-change',{detail:result}));return result;}
+ updatePlayback(){super.updatePlayback();this.updatePhotoPlayback();}
+ updatePhotoPlayback(){const a=this._imageBundle?.appearance;if(this._photoFailed||!a?.transitionState.active||!this.isConnected||!this.visible||document.hidden){cancelAnimationFrame(this._photoAnimation);this._photoAnimation=0;this._photoLast=0;return;}if(this.media.matches){cancelAnimationFrame(this._photoAnimation);this._photoAnimation=0;this._photoLast=0;a.seek(1);this.draw();this.dispatchEvent(new CustomEvent('glyph-photo-progress',{detail:a.transitionState}));return;}if(!this._photoAnimation)this._photoAnimation=requestAnimationFrame(now=>{this._photoAnimation=0;try{const elapsed=this._photoLast?Math.min(.1,(now-this._photoLast)/1000):0;this._photoLast=now;a.advance(elapsed);this.draw();this.dispatchEvent(new CustomEvent('glyph-photo-progress',{detail:a.transitionState}));this.updatePhotoPlayback();}catch(e){this._photoLast=0;this._photoFailed=true;this.error(e);}});}
+ async stagePhoto(input){
+  const appearance=this.appearance,epoch=++this._imageLoad;if(!(input instanceof Blob))return appearance.offer(input);
+  if(input.size>32*1024*1024||!['image/png','image/jpeg','image/webp'].includes(input.type))throw Error('Choose a PNG, JPEG, or WebP under 32 MB.');
+  const bitmap=await createImageBitmap(input);try{if(epoch!==this._imageLoad)return null;if(bitmap.width*bitmap.height>16777216)throw Error('Choose an image under 16 megapixels.');const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);if(epoch!==this._imageLoad)return null;return appearance.offer(pixels);}finally{bitmap.close();}
+ }
+ async receivePhoto(input){const appearance=this.appearance,epoch=this._imageLoad+1,payload=await this.stagePhoto(input);return payload&&epoch===this._imageLoad&&this._imageBundle?.appearance===appearance?this.invokeAppearance('receivePhoto',payload):false;}
+ resetPhoto(){this.cancelLoad();return this.invokeAppearance('resetPhoto',{});}
+ appearanceAdapter(){return {element:this,describe:()=>({kind:'appearance-behavior',name:'Image color receiver',description:'A local photo changes RGB state on existing cells; surface geometry and component logic remain intact.',interface:this.appearance.describe(),interfaceRevision:this._appearanceEpoch,revision:this.appearanceState.revision,ready:!!this._imageBundle}),read:()=>this.appearanceState,invoke:(method,payload)=>({result:this.invokeAppearance(method,payload)})};}
+ setView({yaw=0,pitch=0,distance=5}={}){const camera=I.options({camera:{yaw,pitch,distance}}).camera;if(this._scene){Object.assign(this._scene.camera,camera);this.draw();}}
+ async loadFile(file,sampling={}){
+  if(!(file instanceof Blob)||file.size>32*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Choose a PNG, JPEG, or WebP image under 32 MB.');
+  const epoch=++this._imageLoad,bitmap=await createImageBitmap(file);try{
+   if(epoch!==this._imageLoad)return false;if(bitmap.width*bitmap.height>16777216)throw Error('Choose an image under 16 megapixels.');
+   const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
+   const image=I.fromPixels(ctx.getImageData(0,0,canvas.width,canvas.height),sampling);if(epoch!==this._imageLoad)return false;this.image=image;return true;
+  }finally{bitmap.close();}
+ }
+ cancelLoad(){this._imageLoad++;}
+ disconnectedCallback(){this.cancelLoad();cancelAnimationFrame(this._photoAnimation);this._photoAnimation=0;this._photoLast=0;super.disconnectedCallback();}
+ draw(){if(!this._imageBundle||!this.engine)return;try{const phase=this.frame/this.total,frame=this._imageBundle.sample(phase);this._buffers=frame.buffers;this.engine.setPointBuffers(this._scene,frame.buffers,frame.colors);this.engine.render(this._scene,phase);this.positionAnchors(phase);}catch(e){this.pause();this.error(e);}}
+}
+if(!customElements.get('glyph-image-surface'))customElements.define('glyph-image-surface',GlyphImageSurface);
+})(globalThis);
+
+(function(){'use strict';
+const $=id=>document.getElementById(id),I=GlyphImage,preview=$('image-preview'),source=$('image-source'),ctx=source.getContext('2d',{willReadFrequently:true});let pixels,animate=false,loadEpoch=0,sampledPixels,sampledColumns,sampledImage;
+// Code-native source artwork. Image pixels only color the glyph cells in the preview.
+function sample(){source.width=600;source.height=750;ctx.fillStyle='#24313c';ctx.fillRect(0,0,600,750);const gradient=ctx.createLinearGradient(0,0,600,750);gradient.addColorStop(0,'#ff672e');gradient.addColorStop(.52,'#f49969');gradient.addColorStop(1,'#8c6cde');ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(300,340,240,0,Math.PI*2);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(300,340,240,0,Math.PI*2);ctx.clip();for(let i=0;i<14;i++){ctx.fillStyle=i%2?'#1d2938':'#d2f171';ctx.fillRect(10,240+i*16,580,7);}ctx.restore();ctx.fillStyle='#d2f171';ctx.font='bold 75px sans-serif';ctx.fillText('ANGLE',42,106);ctx.font='bold 65px sans-serif';ctx.fillText('MATTER',42,666);ctx.font='17px monospace';ctx.fillStyle='#b9cac6';ctx.fillText('PERSPECTIVE IS A MATERIAL.',44,707);ctx.fillStyle='#e9f3da';ctx.beginPath();ctx.arc(455,190,38,0,Math.PI*2);ctx.fill();pixels=ctx.getImageData(0,0,source.width,source.height);}
+function field(c){const band=Math.max(0,1-Math.abs(c.u-(.5+.45*Math.sin(c.phase*Math.PI*2)))*7)*.9;return c.color.map((v,i)=>v*(1-band)+[.05,.95,1][i]*band);}
+function view(){const degrees=Number($('image-yaw').value);preview.setView({yaw:degrees*Math.PI/180});$('image-yaw-value').textContent=degrees+'°';$('image-view-label').textContent=degrees===0?'FRONT / REFERENCE VIEW':'SIDE VIEW / '+degrees+'°';}
+function rebuild(){try{const depth=Number($('image-depth').value),columns=Number($('image-density').value),size=columns===64?12:columns===96?9:7;
+ if(sampledPixels!==pixels||sampledColumns!==columns){sampledImage=I.fromPixels(pixels,{columns});sampledPixels=pixels;sampledColumns=columns;}
+ preview.configure({image:sampledImage,options:{preset:$('image-preset').value,depth,characters:$('image-glyph').value,size,animate,...($('image-field').checked?{colorField:field}:{})}});view();
+ if(animate||$('image-field').checked)preview.play();else preview.pause();
+ $('image-depth-value').textContent=depth.toFixed(2);$('image-count').textContent=preview.image.count.toLocaleString()+' COLORED CELLS';$('image-preset-note').textContent=I.presets.find(p=>p.id===$('image-preset').value).description;
+ $('image-status').textContent=$('image-field').checked?'The cyan field changes cell RGB directly. Image coordinates stay fixed.':'RGB is sampled into each cell. Turning the surface preserves its image color.';
+ }catch(e){$('image-status').textContent=e.message;}}
+for(const p of I.presets)$('image-preset').append(new Option(p.name,p.id));$('image-preset').value='anamorphic';
+for(const id of ['image-preset','image-density','image-glyph','image-field'])$(id).addEventListener('change',rebuild);$('image-depth').oninput=rebuild;$('image-yaw').oninput=view;
+$('image-front').onclick=()=>{$('image-yaw').value='0';view();};$('image-side').onclick=()=>{$('image-yaw').value='58';view();};
+$('image-motion').onclick=()=>{animate=!animate;$('image-motion').textContent=animate?'Stop geometry':'Animate geometry';rebuild();};
+preview.addEventListener('glyph-error',e=>$('image-status').textContent=e.detail.message);
+$('image-file').onchange=async()=>{const file=$('image-file').files[0];if(!file)return;const epoch=++loadEpoch;let bitmap;try{
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>32*1024*1024)throw Error('Choose a PNG, JPEG, or WebP under 32 MB.');
+ bitmap=await createImageBitmap(file);if(epoch!==loadEpoch)return;if(bitmap.width*bitmap.height>16777216)throw Error('Choose an image under 16 megapixels.');
+ // Decode locally, keeping the source dimensions and aspect ratio.
+ const staging=document.createElement('canvas');staging.width=bitmap.width;staging.height=bitmap.height;const s=staging.getContext('2d',{willReadFrequently:true});s.drawImage(bitmap,0,0);const next=s.getImageData(0,0,staging.width,staging.height);
+ I.fromPixels(next,{columns:Number($('image-density').value)});pixels=next;source.width=bitmap.width;source.height=bitmap.height;ctx.drawImage(bitmap,0,0);$('image-source-name').textContent=file.name;rebuild();
+ }catch(e){$('image-status').textContent=e.message;}finally{bitmap?.close();}};
+sample();rebuild();
+})();
+
+/* Opt-in browser integration checks: /components?image-check=1#image-surfaces */
+(async function(){'use strict';
+if(new URLSearchParams(location.search).get('image-check')!=='1')return;
+const report=document.createElement('pre');report.id='image-check-results';report.setAttribute('role','status');document.getElementById('image-surfaces').prepend(report);const passed=[];
+const assert=(v,label)=>{if(!v)throw Error(label);passed.push(label);report.textContent='RUNNING / '+passed.join('\n');};
+const I=GlyphImage,A=GlyphProgram,pixels={width:2,height:2,data:new Uint8ClampedArray([255,0,0,255,0,255,0,255,0,0,255,255,255,255,0,255])},image=I.fromPixels(pixels,{columns:2,rows:2});
+let el;try{
+ for(const renderer of ['webgl2','canvas']){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=200;const engine=GlyphPlayer.createRenderer(canvas,{renderer,transparent:true,capture:true}),bundle=I.createProgram(A,image,{preset:'plane',size:24}),frame=bundle.sample(0);
+  engine.setPointBuffers(frame.descriptor,frame.buffers,frame.colors);engine.render(frame.descriptor,0);
+  if(renderer==='webgl2')assert(engine.kind==='webgl2','real WebGL2 is available');
+  let data;if(engine.gl){data=new Uint8Array(200*200*4);engine.gl.readPixels(0,0,200,200,engine.gl.RGBA,engine.gl.UNSIGNED_BYTE,data);}else data=canvas.getContext('2d').getImageData(0,0,200,200).data;
+  let red=0,green=0,blue=0;for(let i=0;i<data.length;i+=4){if(data[i]>40&&data[i+1]<10&&data[i+2]<10)red++;if(data[i+1]>40&&data[i]<10&&data[i+2]<10)green++;if(data[i+2]>40&&data[i]<10&&data[i+1]<10)blue++;}
+  assert(red>0&&green>0&&blue>0,engine.kind+' renders independent red, green and blue cells');engine.dispose();
+ }
+ el=document.createElement('glyph-image-surface');el.setAttribute('paused','');el.style.cssText='width:200px;height:200px;position:fixed;left:-2000px;top:0';el.configure({image,options:{preset:'ripple'}});document.body.append(el);
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));el.draw();assert(el.stats.instances===4,'native component renders four image cells');
+ const saved=el.image;try{el.options={colorField:()=>[NaN,0,0]};}catch{}assert(el.image===saved,'invalid color field preserves the installed image');
+ el.setView({yaw:.8});assert(el._scene.camera.yaw===.8,'view changes independently of cell colors');
+ const lose=el.engine.gl?.getExtension('WEBGL_lose_context');if(lose){await new Promise(resolve=>{el.canvas.addEventListener('webglcontextlost',resolve,{once:true});lose.loseContext();});await new Promise(resolve=>setTimeout(resolve,150));const restored=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Context restoration timed out')),4000);el.canvas.addEventListener('webglcontextrestored',()=>{clearTimeout(timer);resolve();},{once:true});});lose.restoreContext();await restored;el.draw();assert(el.stats.instances===4&&el.engine.pointColors.get('image')[0]===1,'context restoration retains per-cell RGB');}
+ const c=document.createElement('canvas');c.width=4;c.height=2;c.getContext('2d').fillRect(0,0,4,2);const blob=await new Promise(resolve=>c.toBlob(resolve));
+ assert(await el.loadFile(blob,{columns:4}),'local PNG decodes into cells');assert(el.image.aspect===2&&el.image.count===8,'local PNG preserves image dimensions and sampling');
+ const previous=el.image,pending=el.loadFile(blob,{columns:4});el.cancelLoad();assert(await pending===false&&el.image===previous,'cancelled image decode cannot replace the current surface');
+ el.remove();document.body.append(el);el.draw();assert(el.stats.instances===8,'disconnect and reconnect rebuild the image component');
+ const program=el.program,grid=el.image,geometry=el._imageBundle.sample(0).buffers.get('image').slice();
+ const photoResult=await el.receivePhoto({width:1,height:1,data:new Uint8ClampedArray([0,220,255,255])});
+ assert(photoResult.hasPhoto&&photoResult.revision===1,'receivePhoto commits RGB appearance state');
+ assert(el.program===program&&el.image===grid&&el._imageBundle.sample(0).buffers.get('image').every((v,i)=>v===geometry[i]),'photo receipt preserves program, grid and geometry');
+ assert(el.engine.pointColors.get('image')[2]===1,'photo receipt reaches the real renderer RGB buffer');
+ assert((await el.receivePhoto(blob)).hasPhoto&&el.program===program,'local PNG receipt decodes and changes colors on the same program');
+ const received=el.appearanceState,oldColors=el._imageBundle.sample(0).colors.get('image').slice();try{await el.receivePhoto({width:1,height:1,data:new Uint8Array(3)});}catch{}
+ assert(el.appearanceState.revision===received.revision&&el._imageBundle.sample(0).colors.get('image').every((v,i)=>v===oldColors[i]),'invalid photo preserves state and rendered colors');
+ const receiving=el.receivePhoto(blob);el.cancelLoad();assert(await receiving===false&&el.appearanceState.revision===received.revision,'cancelled photo cannot commit color state');
+ el.resetPhoto();assert(!el.appearanceState.hasPhoto&&el.program===program,'reset colors restores underlying appearance without replacing geometry');
+ // Make the fixture visible so the independent appearance clock runs, even with geometry paused.
+ el.style.left='0';el.style.opacity='.001';await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ el.photoTransition={duration:.3,mode:'sweep',stagger:.65};let intermediate=false;
+ const completed=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Photo transition timed out')),3000);el.addEventListener('glyph-photo-progress',function progress(e){if(e.detail.progress>0&&e.detail.progress<1)intermediate=true;if(e.detail.progress===1){clearTimeout(timer);el.removeEventListener('glyph-photo-progress',progress);resolve();}});if(el.media.matches){clearTimeout(timer);resolve();}});
+ await el.receivePhoto({width:1,height:1,data:new Uint8ClampedArray([255,0,255,255])});await completed;
+ assert(el.appearance.transitionState.progress===1&&(el.media.matches||intermediate),'real appearance clock flows through intermediate colors while geometry is paused');
+ assert(el.program===program&&el.image===grid&&el._imageBundle.sample(0).buffers.get('image').every((v,i)=>v===geometry[i]),'animated receipt preserves every geometry buffer value');
+
+
+ report.textContent='PASS / '+passed.length+' image component checks\n'+passed.join('\n');
+}catch(e){report.textContent='FAIL / '+e.message+'\n'+passed.join('\n');console.error(e);}finally{el?.remove();}
+})();
+
+});</script><!-- image-surfaces:end -->
 <footer><pre>&lt;script src="glyph-player.js" defer&gt;&lt;/script&gt;
 &lt;glyph-scene src="scene.json"&gt;
   &lt;glyph-anchor object="shell" position="1.3 0 0"&gt;

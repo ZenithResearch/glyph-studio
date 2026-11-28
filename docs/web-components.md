@@ -78,6 +78,14 @@ An optional `glyph-flow.js` module adds `<glyph-flow>` and `<glyph-node>` for st
 
 ## Current scope
 
-This is a component foundation: one scene element, real HTML overlays and anchored content. It does not yet include a complete widget/design-system library, arbitrary mesh imports, graph topology algorithms, DOM surface warping, a WebGPU backend, or an npm registry release.
+This is a component foundation: one scene element, real HTML overlays and anchored content. It does not yet include a complete widget/design-system library, filled triangle-mesh imports, graph topology algorithms, DOM surface warping, a WebGPU backend, or an npm registry release.
 
 Implementation references: [WebGL2 instanced drawing](https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext/drawArraysInstanced), [native custom elements](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements), and [Rust wasm32 target](https://doc.rust-lang.org/stable/rustc/platform-support/wasm32-unknown-unknown.html). See the [local validation snapshot](performance.md) for measured results and limits.
+
+## Optional capture surface component
+
+`glyph-capture.js` adds `<glyph-capture-surface>` on top of `glyph-player.js` and `glyph-program.js`. Assign local point/UV/RGB/morph data through `.surface`, update `.expression` and `.field`, and reuse pause/seek, visibility, reduced motion, reconnect and context recovery. The module itself has no camera or network access. The [/math#capture workshop](http://127.0.0.1:8788/math#capture) supplies explicit local camera snapshot and file controls. See [capture contracts and limits](capture-surfaces.md); PLY import samples vertices, not triangle topology.
+
+## Optional image surface component
+
+`glyph-image.js` adds `<glyph-image-surface>` with per-cell image RGB, image aspect ratios, six geometric presets and custom UV → XYZ / RGB callbacks. Open `/components#image-surfaces` or read [image surfaces](image-surfaces.md). It uses the Program and renderer modules; it has no face, camera or model dependency.
