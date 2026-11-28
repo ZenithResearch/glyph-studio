@@ -73,6 +73,11 @@ mathlab=mathlab.replace('href="/"','href="Glyph%20Studio.html"').replace('href="
 for name in ['Glyph Studio.html','Glyph Flow - Components.html','Glyph - Design System.html','Glyph - Preset Workshop.html']:
     file=root/name
     file.write_text(file.read_text().replace('href="/math"','href="Glyph%20-%20Math%20Lab.html"'))
+horse=(dist/'horse.html').read_text()
+for name in ['horse-geometry.js','horse-motion.js','horse-player.js','horse-study.js']:
+    horse=horse.replace('<script defer src="'+name+'"></script>','')
+horse=horse.replace('</body>',''.join('<script>'+(dist/name).read_text()+'</script>' for name in ['horse-geometry.js','horse-motion.js','horse-player.js','horse-study.js'])+'</body>')
+(root/'Horse - Glyph Study.html').write_text(horse.replace('href="/"','href="Glyph%20Studio.html"'))
 betta=(dist/'betta.html').read_text()
 for name in ['betta-geometry.js','betta.js']:
     betta=betta.replace('<script defer src="'+name+'"></script>','<script>'+(dist/name).read_text()+'</script>')
@@ -91,7 +96,7 @@ def public(file):
     return file.is_file() and not any(x in file.parts for x in ('tracking-assets','__pycache__','.runtime','.hermes-home','.openai','target')) and file.suffix!='.pyc' and file.name!='connection.path'
 source=[site/'README.md',site/'package.json',site/'package-lock.json',site/'tsconfig.json',site/'.gitignore',site/'build.py',site/'.cargo/config.toml',*sorted(site.glob('test-*.js')),*sorted(site.glob('test-*.cjs')),*sorted(dist.rglob('*')),*sorted(hermes.rglob('*')),*sorted((site/'player').rglob('*')),*sorted((site/'scripts').rglob('*')),*sorted((site/'rust').rglob('*')),*sorted((site/'docs').rglob('*')),*sorted((site/'language').rglob('*')),*sorted((site/'.agents').rglob('*'))]
 with zipfile.ZipFile(root/'glyph-studio.zip','w',zipfile.ZIP_DEFLATED) as archive:
-    for file in [root/'Glyph Studio.html',root/'Glyph - Math Lab.html',root/'Glyph - Preset Workshop.html',root/'Glyph - Design System.html',root/'Glyph Flow - Components.html',root/'Zenith Open Consultancy.html',root/'Betta - Glyph Study.html',root/'Anima - Living Glyph Studies.html',root/'zenith-open-consultancy.scene.json',root/'Glyph Studio - Read me.txt']:
+    for file in [root/'Glyph Studio.html',root/'Glyph - Math Lab.html',root/'Glyph - Preset Workshop.html',root/'Glyph - Design System.html',root/'Glyph Flow - Components.html',root/'Zenith Open Consultancy.html',root/'Betta - Glyph Study.html',root/'Horse - Glyph Study.html',root/'Anima - Living Glyph Studies.html',root/'zenith-open-consultancy.scene.json',root/'Glyph Studio - Read me.txt']:
         archive.write(file,file.name)
     for file in source:
         if public(file): archive.write(file,Path('glyph-studio')/file.relative_to(site))
